@@ -48,6 +48,7 @@
       <div class="controls">
         <button class="primary" id="add-beat">Add beat</button>
         <button id="play-beats">Play beats</button>
+        <button id="save-image">Save field image</button>
         <button id="undo-beat">Undo last beat</button>
         <button id="reset">Reset</button>
       </div>
@@ -284,6 +285,52 @@
     await navigator.clipboard.writeText(dsl.textContent);
     state.justChanged = "Position notes copied.";
     renderDetails();
+  });
+
+  document.querySelector("#save-image").addEventListener("click", async () => {
+    const clone = svg.cloneNode(true);
+    const liveNodes = svg.querySelectorAll(".player circle, .player text");
+    const clonedNodes = clone.querySelectorAll(".player circle, .player text");
+    liveNodes.forEach((node, index) => {
+      const computed = getComputedStyle(node);
+      const output = clonedNodes[index];
+      ["fill", "stroke", "stroke-width", "font-family", "font-size", "font-weight", "text-anchor", "dominant-baseline"].forEach(property => {
+        output.style.setProperty(property, computed.getPropertyValue(property));
+      });
+    });
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    const source = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: "image/svg+xml;charset=utf-8" }));
+    try {
+      const image = new Image();
+      image.src = source;
+      await image.decode();
+      const [width, height] = clone.getAttribute("viewBox").split(/\s+/).slice(2).map(Number);
+      const canvas = document.createElement("canvas");
+      canvas.width = width * 2;
+      canvas.height = height * 2;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Could not create an image canvas.");
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const png = await new Promise((resolve, reject) => {
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Could not encode the field image.")), "image/png");
+      });
+      const downloadUrl = URL.createObjectURL(png);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = "touch-rugby-field.png";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      state.justChanged = "Field image saved as touch-rugby-field.png.";
+      renderDetails();
+    } catch (error) {
+      state.justChanged = `Image save failed: ${error.message}`;
+      renderDetails();
+      throw error;
+    } finally {
+      URL.revokeObjectURL(source);
+    }
   });
 
   render();
