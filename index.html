@@ -32,8 +32,6 @@
     .card h2 { margin: 0 0 10px; font-size: 14px; }
     .pitch { display: block; width: 100%; max-height: 72vh; touch-action: none; }
     .player { cursor: default; }
-    .player.route-endpoint { cursor: grab; }
-    .player.route-endpoint:active { cursor: grabbing; }
     .player circle { stroke: white; stroke-width: 2.5; }
     .player text { font: 700 10px "Avenir Next", Avenir, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
     .player.attacker circle { fill: var(--coral); }
@@ -43,6 +41,13 @@
     .route { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
     .route.attacker { stroke: var(--coral); }
     .route.defender { stroke: var(--blue); }
+    .route.pass { stroke: var(--gold); stroke-dasharray: 7 5; }
+    .endpoint { cursor: grab; }
+    .endpoint:active { cursor: grabbing; }
+    .endpoint circle { stroke: white; stroke-width: 2; }
+    .endpoint.attacker circle { fill: var(--coral); }
+    .endpoint.defender circle { fill: var(--blue); }
+    .endpoint:focus circle { stroke: var(--ink); stroke-width: 3; }
     .key { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; color: var(--muted); font-size: 11px; }
     .key span { display: inline-flex; align-items: center; gap: 5px; }
     .swatch { width: 9px; height: 9px; border-radius: 50%; background: var(--coral); }
@@ -76,7 +81,7 @@
   <main>
     <p class="eyebrow">Touch rugby · playbook</p>
     <h1>Build a pattern.</h1>
-    <p class="subhead">Edit the DSL or drag a route endpoint. The pitch shows one step.</p>
+    <p class="subhead">Edit the DSL or drag a route endpoint. The pitch shows every step.</p>
     <div class="workspace">
       <section class="card" aria-label="Touch rugby pitch">
         <h2>Pitch</h2>
@@ -87,6 +92,9 @@
             </marker>
             <marker id="arrow-defender" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="strokeWidth">
               <path d="M0 0 L8 4 L0 8 Z" fill="var(--blue)"/>
+            </marker>
+            <marker id="arrow-ball" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="strokeWidth">
+              <path d="M0 0 L8 4 L0 8 Z" fill="var(--gold)"/>
             </marker>
           </defs>
           <g transform="scale(1.4 1)">
@@ -105,17 +113,18 @@
             </g>
             <g id="routes"></g>
             <g id="players"></g>
+            <g id="endpoints"></g>
           </g>
         </svg>
         <div class="key" aria-label="Pitch legend">
           <span><i class="swatch"></i>Attack</span>
           <span><i class="swatch def"></i>Defence</span>
-          <span><i class="swatch ball"></i>Ball</span>
+          <span><i class="swatch ball"></i>Ball / pass</span>
         </div>
       </section>
       <section class="card" aria-label="Playbook DSL editor">
         <label for="dsl">Playbook DSL</label>
-        <p class="hint">Use one Formation and one Pattern. Coordinates range from 0 to 100. Drag a route endpoint or use arrow keys to update its RUN destination.</p>
+        <p class="hint">Use one Formation and one Pattern. Repeat STEP for each group of simultaneous actions. Coordinates range from 0 to 100. Use RUN x y or PASS role.</p>
         <textarea id="dsl" spellcheck="false" aria-describedby="status"></textarea>
         <p class="status" id="status" role="status" aria-live="polite">Starting Playbook loaded.</p>
       </section>
@@ -141,16 +150,19 @@ D.R1 85 31
 BALL A.L2
 PATTERN Sweep FROM Default
 STEP
-A.L1 RUN 10 48
-A.L2 RUN 30 45
-A.L3 RUN 40 48
-A.R3 RUN 55 48
-A.R2 RUN 70 45
-A.R1 RUN 85 48
+A.L1 RUN 12 56
+A.L2 PASS A.R2
+A.L3 RUN 44 55
+A.R2 RUN 70 58
+A.R3 RUN 58 54
+STEP
+A.R2 RUN 48 38
+A.R3 RUN 62 43
 END`;
     const svg = document.querySelector("#pitch");
     const playersLayer = document.querySelector("#players");
     const routesLayer = document.querySelector("#routes");
+    const endpointsLayer = document.querySelector("#endpoints");
     const editor = document.querySelector("#dsl");
     const status = document.querySelector("#status");
     const pitchWidthScale = 1.4;
@@ -160,9 +172,6 @@ END`;
     const yScale = 8.04;
     let playbook;
     let dragging = null;
-    let routePaths = {};
-    let playerGroups = {};
-    let ballGroup;
 
     function parseDsl(source) {
       const lines = source.split(/\r?\n/).map((text, index) => ({ text: text.trim(), number: index + 1 })).filter(line => line.text);
@@ -194,25 +203,84 @@ END`;
       if (!roleNames.includes(ballMatch[1])) fail(ballLine, `Unknown ball-holder Role ${ballMatch[1]}.`);
       const { match: patternHeader } = take(new RegExp(`^PATTERN (${namePattern}) FROM (${namePattern})$`), "Expected PATTERN <name> FROM <formation>.");
       if (patternHeader[2] !== formationHeader[1]) fail(lines[index - 1], `Unknown Formation ${patternHeader[2]}.`);
-      take(/^STEP$/, "Expected STEP.");
-      const actions = {};
+      const steps = [];
       while (lines[index]?.text !== "END") {
-        const { line, match } = take(/^([AD]\.[LR][123]) RUN (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)$/, "Expected <role> RUN <x> <y>.");
-        const [, role, xText, yText] = match;
-        if (!roleNames.includes(role)) fail(line, `Unknown Role ${role}.`);
-        if (actions[role]) fail(line, `Duplicate RUN action for ${role}.`);
-        const x = Number(xText);
-        const y = Number(yText);
-        if (x > 100 || y > 100) fail(line, "Coordinates must be between 0 and 100.");
-        actions[role] = { x, y };
+        const { line: stepLine } = take(/^STEP$/, "Expected STEP or END.");
+        const actions = [];
+        while (lines[index] && lines[index].text !== "STEP" && lines[index].text !== "END") {
+          const line = lines[index++];
+          const runMatch = line.text.match(/^([AD]\.[LR][123]) RUN (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)$/);
+          const passMatch = line.text.match(/^([AD]\.[LR][123]) PASS ([AD]\.[LR][123])$/);
+          if (!runMatch && !passMatch) fail(line, "Expected <role> RUN <x> <y> or <role> PASS <receiver>.");
+          const role = runMatch ? runMatch[1] : passMatch[1];
+          if (!roleNames.includes(role)) fail(line, `Unknown Role ${role}.`);
+          if (actions.some(action => action.role === role)) fail(line, `${role} can have only one Action in a Step.`);
+          if (runMatch) {
+            const x = Number(runMatch[2]);
+            const y = Number(runMatch[3]);
+            if (x > 100 || y > 100) fail(line, "Coordinates must be between 0 and 100.");
+            actions.push({ role, type: "RUN", x, y });
+          } else {
+            const receiver = passMatch[2];
+            if (!roleNames.includes(receiver)) fail(line, `Unknown receiver Role ${receiver}.`);
+            actions.push({ role, type: "PASS", receiver });
+          }
+        }
+        if (!actions.length) fail(stepLine, "A Step must contain at least one Action.");
+        steps.push({ actions });
       }
+      if (!steps.length) fail(lines[index], "A Pattern must contain at least one STEP.");
       take(/^END$/, "Expected END.");
       if (index !== lines.length) fail(lines[index], "Unexpected content after END.");
-      if (!Object.keys(actions).length) fail(lines[index - 1], "A Pattern must contain at least one RUN action.");
-      return {
+      const value = {
         formation: { name: formationHeader[1], positions, holder: ballMatch[1] },
-        pattern: { name: patternHeader[1], actions }
+        pattern: { name: patternHeader[1], steps }
       };
+      analyzePattern(value);
+      return value;
+    }
+
+    function analyzePattern(value) {
+      let positions = Object.fromEntries(roleNames.map(role => [role, { ...value.formation.positions[role] }]));
+      let holder = value.formation.holder;
+      const routes = [];
+      value.pattern.steps.forEach((step, stepIndex) => {
+        const starts = Object.fromEntries(roleNames.map(role => [role, { ...positions[role] }]));
+        const nextPositions = Object.fromEntries(roleNames.map(role => [role, { ...positions[role] }]));
+        const passes = step.actions.filter(action => action.type === "PASS");
+        if (passes.length > 1) throw new Error(`Step ${stepIndex + 1}: only one PASS is allowed.`);
+        if (passes.length && passes[0].role !== holder) {
+          throw new Error(`Step ${stepIndex + 1}: ${holder} must hold the ball to PASS.`);
+        }
+        if (passes.length && passes[0].receiver === holder) {
+          throw new Error(`Step ${stepIndex + 1}: a Role cannot PASS to itself.`);
+        }
+        for (const action of step.actions) {
+          if (action.type !== "RUN") continue;
+          nextPositions[action.role] = { x: action.x, y: action.y };
+          routes.push({
+            type: "RUN",
+            role: action.role,
+            stepIndex,
+            start: starts[action.role],
+            end: nextPositions[action.role]
+          });
+        }
+        if (passes.length) {
+          const pass = passes[0];
+          routes.push({
+            type: "PASS",
+            role: pass.role,
+            receiver: pass.receiver,
+            stepIndex,
+            start: starts[pass.role],
+            end: nextPositions[pass.receiver]
+          });
+          holder = pass.receiver;
+        }
+        positions = nextPositions;
+      });
+      return { positions, holder, routes };
     }
 
     function formatNumber(value) {
@@ -221,16 +289,18 @@ END`;
 
     function serializeDsl(value) {
       const positions = roleNames.map(role => `${role} ${formatNumber(value.formation.positions[role].x)} ${formatNumber(value.formation.positions[role].y)}`);
-      const actions = roleNames
-        .filter(role => value.pattern.actions[role])
-        .map(role => `${role} RUN ${formatNumber(value.pattern.actions[role].x)} ${formatNumber(value.pattern.actions[role].y)}`);
+      const steps = value.pattern.steps.flatMap(step => [
+        "STEP",
+        ...step.actions.map(action => action.type === "RUN"
+          ? `${action.role} RUN ${formatNumber(action.x)} ${formatNumber(action.y)}`
+          : `${action.role} PASS ${action.receiver}`)
+      ]);
       return [
         `FORMATION ${value.formation.name}`,
         ...positions,
         `BALL ${value.formation.holder}`,
         `PATTERN ${value.pattern.name} FROM ${value.formation.name}`,
-        "STEP",
-        ...actions,
+        ...steps,
         "END"
       ].join("\n");
     }
@@ -249,104 +319,97 @@ END`;
       return node;
     }
 
-    function updateRoute(role, endpoint) {
-      const position = fieldPoint(endpoint);
-      const group = playerGroups[role];
-      setGroupPosition(group, position);
-      const start = fieldPoint(playbook.formation.positions[role]);
-      routePaths[role].setAttribute("d", `M${start.x} ${start.y} L${position.x} ${position.y}`);
-      if (role === playbook.formation.holder) setGroupPosition(ballGroup, { x: position.x + 10, y: position.y - 16 });
-    }
-
-    function moveRoute(role, x, y) {
-      const endpoint = playbook.pattern.actions[role];
-      endpoint.x = Math.max(0, Math.min(100, x));
-      endpoint.y = Math.max(0, Math.min(100, y));
-      updateRoute(role, endpoint);
+    function moveRun(stepIndex, actionIndex, x, y) {
+      const action = playbook.pattern.steps[stepIndex].actions[actionIndex];
+      action.x = Math.max(0, Math.min(100, x));
+      action.y = Math.max(0, Math.min(100, y));
       editor.value = serializeDsl(playbook);
+      editor.removeAttribute("aria-invalid");
+      render();
     }
 
     function render() {
+      const analysis = analyzePattern(playbook);
       routesLayer.replaceChildren();
       playersLayer.replaceChildren();
-      routePaths = {};
-      playerGroups = {};
-      const finalPositions = { ...playbook.formation.positions };
-      for (const [role, destination] of Object.entries(playbook.pattern.actions)) finalPositions[role] = destination;
-      for (const [role, destination] of Object.entries(playbook.pattern.actions)) {
-        const team = roleTeams[role];
-        const start = fieldPoint(playbook.formation.positions[role]);
-        const end = fieldPoint(destination);
-        const route = element("path", {
+      endpointsLayer.replaceChildren();
+      for (const route of analysis.routes) {
+        const pass = route.type === "PASS";
+        const team = pass ? "pass" : roleTeams[route.role];
+        const start = fieldPoint(route.start);
+        const end = fieldPoint(route.end);
+        const path = element("path", {
           class: `route ${team}`,
           d: `M${start.x} ${start.y} L${end.x} ${end.y}`,
-          "marker-end": `url(#arrow-${team})`
+          "marker-end": pass ? "url(#arrow-ball)" : `url(#arrow-${team})`,
+          "aria-label": pass
+            ? `Step ${route.stepIndex + 1}: PASS from ${route.role} to ${route.receiver}`
+            : `Step ${route.stepIndex + 1}: ${route.role} RUN`
         });
-        routesLayer.append(route);
-        routePaths[role] = route;
+        routesLayer.append(path);
+        if (!pass) renderEndpoint(route, end);
       }
       for (const role of roleNames) {
-        const team = roleTeams[role];
-        const hasRoute = Boolean(playbook.pattern.actions[role]);
         const player = element("g", {
-          class: `player ${team}${hasRoute ? " route-endpoint" : ""}`,
-          role: hasRoute ? "button" : "img",
-          "aria-label": hasRoute ? `${role} route endpoint; drag or use arrow keys` : role
+          class: `player ${roleTeams[role]}`,
+          role: "img",
+          "aria-label": role
         });
-        if (hasRoute) {
-          player.setAttribute("tabindex", "0");
-          player.addEventListener("pointerdown", event => {
-            if (event.button !== 0) return;
-            dragging = { role };
-            player.setPointerCapture(event.pointerId);
-            event.preventDefault();
-          });
-          player.addEventListener("pointermove", event => {
-            if (dragging?.role !== role) return;
-            const point = toPitchPoint(event);
-            moveRoute(role, (point.x - xOrigin) / xScale, (point.y - yOrigin) / yScale);
-            status.textContent = `Moving ${role} route endpoint.`;
-          });
-          const finishDrag = () => {
-            if (dragging?.role !== role) return;
-            dragging = null;
-            status.textContent = `${role} RUN destination updated.`;
-          };
-          player.addEventListener("pointerup", finishDrag);
-          player.addEventListener("pointercancel", finishDrag);
-          player.addEventListener("keydown", event => {
-            const delta = {
-              ArrowLeft: [-1, 0], ArrowRight: [1, 0],
-              ArrowUp: [0, -1], ArrowDown: [0, 1]
-            }[event.key];
-            if (!delta) return;
-            event.preventDefault();
-            const current = playbook.pattern.actions[role];
-            moveRoute(role, current.x + delta[0], current.y + delta[1]);
-            status.textContent = `${role} RUN destination updated.`;
-          });
-        }
-        const position = fieldPoint(finalPositions[role]);
-        setGroupPosition(player, position);
+        setGroupPosition(player, fieldPoint(analysis.positions[role]));
         const circle = element("circle", { r: 14 });
         const label = element("text");
         label.textContent = role.split(".")[1];
         player.append(circle, label);
         playersLayer.append(player);
-        playerGroups[role] = player;
       }
-      const holderPosition = fieldPoint(finalPositions[playbook.formation.holder]);
-      ballGroup = element("g", {
+      const ball = element("g", {
         class: "player ball",
         role: "img",
-        "aria-label": `Ball held by ${playbook.formation.holder}`
+        "aria-label": `Ball held by ${analysis.holder}`
       });
-      setGroupPosition(ballGroup, { x: holderPosition.x + 10, y: holderPosition.y - 16 });
-      ballGroup.append(element("circle", { r: 9 }));
+      const holderPosition = fieldPoint(analysis.positions[analysis.holder]);
+      setGroupPosition(ball, { x: holderPosition.x + 10, y: holderPosition.y - 16 });
+      ball.append(element("circle", { r: 9 }));
       const ballLabel = element("text", { y: ".5" });
       ballLabel.textContent = "●";
-      ballGroup.append(ballLabel);
-      playersLayer.append(ballGroup);
+      ball.append(ballLabel);
+      playersLayer.append(ball);
+    }
+
+    function renderEndpoint(route, point) {
+      const action = playbook.pattern.steps[route.stepIndex].actions.find(candidate =>
+        candidate.type === "RUN" && candidate.role === route.role && candidate.x === route.end.x && candidate.y === route.end.y
+      );
+      const actionIndex = playbook.pattern.steps[route.stepIndex].actions.indexOf(action);
+      const team = roleTeams[route.role];
+      const endpoint = element("g", {
+        class: `endpoint ${team}`,
+        role: "button",
+        tabindex: "0",
+        "aria-label": `Step ${route.stepIndex + 1}, ${route.role} RUN endpoint; drag or use arrow keys`,
+        "data-endpoint-id": `${route.stepIndex}-${actionIndex}`
+      });
+      setGroupPosition(endpoint, point);
+      endpoint.append(element("circle", { r: 7 }));
+      endpoint.addEventListener("pointerdown", event => {
+        if (event.button !== 0) return;
+        dragging = { stepIndex: route.stepIndex, actionIndex, pointerId: event.pointerId, role: route.role };
+        svg.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      });
+      endpoint.addEventListener("keydown", event => {
+        const delta = {
+          ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+          ArrowUp: [0, -1], ArrowDown: [0, 1]
+        }[event.key];
+        if (!delta) return;
+        event.preventDefault();
+        const action = playbook.pattern.steps[route.stepIndex].actions[actionIndex];
+        moveRun(route.stepIndex, actionIndex, action.x + delta[0], action.y + delta[1]);
+        svg.querySelector(`[data-endpoint-id="${route.stepIndex}-${actionIndex}"]`)?.focus();
+        status.textContent = `Step ${route.stepIndex + 1}, ${route.role} RUN destination updated.`;
+      });
+      endpointsLayer.append(endpoint);
     }
 
     function toPitchPoint(event) {
@@ -356,6 +419,25 @@ END`;
       const transformed = point.matrixTransform(svg.getScreenCTM().inverse());
       return { x: transformed.x / pitchWidthScale, y: transformed.y };
     }
+
+    svg.addEventListener("pointermove", event => {
+      if (!dragging || dragging.pointerId !== event.pointerId) return;
+      const point = toPitchPoint(event);
+      moveRun(
+        dragging.stepIndex,
+        dragging.actionIndex,
+        (point.x - xOrigin) / xScale,
+        (point.y - yOrigin) / yScale
+      );
+      status.textContent = `Moving Step ${dragging.stepIndex + 1}, ${dragging.role} RUN endpoint.`;
+    });
+    const finishDrag = event => {
+      if (!dragging || dragging.pointerId !== event.pointerId) return;
+      status.textContent = `Step ${dragging.stepIndex + 1}, ${dragging.role} RUN destination updated.`;
+      dragging = null;
+    };
+    svg.addEventListener("pointerup", finishDrag);
+    svg.addEventListener("pointercancel", finishDrag);
 
     editor.value = defaultDsl;
     playbook = parseDsl(editor.value);
