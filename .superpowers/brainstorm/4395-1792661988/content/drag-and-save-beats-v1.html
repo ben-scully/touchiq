@@ -52,21 +52,23 @@
         <button id="undo-beat">Undo last beat</button>
         <button id="reset">Reset</button>
       </div>
-      <svg class="pitch" id="pitch" viewBox="0 0 500 840" role="img" aria-label="Drag players and ball to set up the next moment">
-        <rect x="3" y="3" width="494" height="834" rx="5" fill="#4d895f"/>
-        <rect x="3" y="3" width="494" height="70" fill="#3f7651"/>
-        <rect x="3" y="767" width="494" height="70" fill="#3f7651"/>
-        <rect x="3" y="3" width="494" height="834" rx="5" fill="none" stroke="#f5f2df" stroke-width="3"/>
-        <path d="M3 73 H497 M3 767 H497" stroke="#f5f2df" stroke-width="3"/>
-        <path d="M3 143 H497 M3 697 H497 M3 321 H497 M3 519 H497" stroke="#f5f2df" stroke-opacity=".7" stroke-width="2" stroke-dasharray="10 8"/>
-        <path d="M3 420 H497" stroke="#f5f2df" stroke-opacity=".8" stroke-width="2"/>
-        <g fill="#f5f2df" stroke="#3f7651" stroke-width="4" paint-order="stroke" font-size="13" font-weight="700" font-family="sans-serif">
-          <text x="484" y="148" text-anchor="end">7m</text>
-          <text x="484" y="326" text-anchor="end">10m</text>
-          <text x="484" y="524" text-anchor="end">10m</text>
-          <text x="484" y="702" text-anchor="end">7m</text>
+      <svg class="pitch" id="pitch" viewBox="0 0 700 840" role="img" aria-label="Drag players and ball to set up the next moment">
+        <g transform="scale(1.4 1)">
+          <rect x="3" y="3" width="494" height="834" rx="5" fill="#4d895f"/>
+          <rect x="3" y="3" width="494" height="70" fill="#3f7651"/>
+          <rect x="3" y="767" width="494" height="70" fill="#3f7651"/>
+          <rect x="3" y="3" width="494" height="834" rx="5" fill="none" stroke="#f5f2df" stroke-width="3"/>
+          <path d="M3 73 H497 M3 767 H497" stroke="#f5f2df" stroke-width="3"/>
+          <path d="M3 143 H497 M3 697 H497 M3 321 H497 M3 519 H497" stroke="#f5f2df" stroke-opacity=".7" stroke-width="2" stroke-dasharray="10 8"/>
+          <path d="M3 420 H497" stroke="#f5f2df" stroke-opacity=".8" stroke-width="2"/>
+          <g fill="#f5f2df" stroke="#3f7651" stroke-width="4" paint-order="stroke" font-size="13" font-weight="700" font-family="sans-serif">
+            <text x="484" y="148" text-anchor="end">7m</text>
+            <text x="484" y="326" text-anchor="end">10m</text>
+            <text x="484" y="524" text-anchor="end">10m</text>
+            <text x="484" y="702" text-anchor="end">7m</text>
+          </g>
+          <g id="players"></g>
         </g>
-        <g id="players"></g>
       </svg>
       <div class="key"><span><i class="swatch"></i>Attack</span><span><i class="swatch def"></i>Defence</span><span><i class="swatch ball"></i>Ball</span></div>
       <p class="status" id="status" aria-live="polite">Drag a player or the ball. Add a beat when the positions look right.</p>
@@ -106,6 +108,7 @@
   const beatList = document.querySelector("#beat-list");
   const dsl = document.querySelector("#dsl");
   const status = document.querySelector("#status");
+  const pitchWidthScale = 1.4;
   let dragging = null;
   let playbackToken = 0;
 
@@ -125,7 +128,7 @@
     state.positions.forEach(player => {
       const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
       group.setAttribute("class", `player ${player.team}`);
-      group.setAttribute("transform", `translate(${player.x} ${player.y})`);
+      group.setAttribute("transform", `translate(${player.x} ${player.y}) scale(${1 / pitchWidthScale} 1)`);
       group.dataset.id = player.id;
       group.setAttribute("role", "button");
       group.setAttribute("tabindex", "0");
@@ -145,9 +148,9 @@
       group.addEventListener("pointermove", event => {
         if (!dragging || dragging.id !== player.id) return;
         const point = toPitchPoint(event);
-        player.x = Math.max(18, Math.min(482, point.x));
+        player.x = Math.max(18, Math.min(482, point.x / pitchWidthScale));
         player.y = Math.max(18, Math.min(822, point.y));
-        group.setAttribute("transform", `translate(${player.x} ${player.y})`);
+        group.setAttribute("transform", `translate(${player.x} ${player.y}) scale(${1 / pitchWidthScale} 1)`);
         state.justChanged = `Moving ${player.id}.`;
         renderDetails();
       });
@@ -218,7 +221,7 @@
         });
         state.positions.forEach(player => {
           const group = playersLayer.querySelector(`[data-id="${player.id}"]`);
-          if (group) group.setAttribute("transform", `translate(${player.x} ${player.y})`);
+          if (group) group.setAttribute("transform", `translate(${player.x} ${player.y}) scale(${1 / pitchWidthScale} 1)`);
         });
         if (progress < 1) requestAnimationFrame(frame);
         else resolve(true);
