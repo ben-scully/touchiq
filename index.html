@@ -29,7 +29,21 @@
     .subhead { margin: 8px 0 18px; color: var(--muted); font-size: 14px; }
     .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, .9fr); gap: 18px; align-items: start; }
     .card { min-width: 0; padding: 14px; border: 1px solid #d8e1d5; border-radius: 9px; background: #fff; }
-    .card h2 { margin: 0 0 10px; font-size: 14px; }
+    .card h2 { margin: 0; font-size: 14px; }
+    .pitch-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .controls { display: flex; align-items: center; gap: 6px; }
+    .controls button {
+      padding: 5px 10px;
+      border: 1px solid #c9d5ca;
+      border-radius: 6px;
+      background: #fbfcf9;
+      color: var(--ink);
+      font: 700 12px "Avenir Next", Avenir, sans-serif;
+      cursor: pointer;
+    }
+    .controls button.primary { border-color: var(--grass-dark); background: var(--grass-dark); color: #fff; }
+    .controls button:focus-visible { outline: 2px solid #65c0c5; outline-offset: 2px; }
+    .step-readout { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; margin-right: 4px; }
     .pitch { display: block; width: 100%; max-height: 72vh; touch-action: none; }
     .player { cursor: default; }
     .player circle { stroke: white; stroke-width: 2.5; }
@@ -90,7 +104,14 @@
     <p class="subhead">Edit the DSL or drag a route endpoint. The pitch shows every step.</p>
     <div class="workspace">
       <section class="card" aria-label="Touch rugby pitch">
-        <h2>Pitch</h2>
+        <div class="pitch-head">
+          <h2>Pitch</h2>
+          <div class="controls" aria-label="Playback controls">
+            <span class="step-readout" id="step-readout" aria-live="polite"></span>
+            <button type="button" class="primary" id="play-toggle">Play</button>
+            <button type="button" id="reset-view">Reset</button>
+          </div>
+        </div>
         <svg class="pitch" id="pitch" viewBox="0 0 700 840" role="group" aria-label="Vertical touch rugby pitch">
           <defs>
             <marker id="arrow-attacker" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="strokeWidth">
@@ -172,13 +193,19 @@ END`;
     const endpointsLayer = document.querySelector("#endpoints");
     const editor = document.querySelector("#dsl");
     const status = document.querySelector("#status");
+    const playToggle = document.querySelector("#play-toggle");
+    const resetButton = document.querySelector("#reset-view");
+    const stepReadout = document.querySelector("#step-readout");
     const pitchWidthScale = 1.4;
     const xOrigin = 18;
     const yOrigin = 18;
     const xScale = 4.64;
     const yScale = 8.04;
+    const stepDuration = 1100;
+    const stepPause = 200;
     let playbook;
     let dragging = null;
+    let playback = null;
 
     function parseDsl(source) {
       const lines = source.split(/\r?\n/).map((text, index) => ({ text: text.trim(), number: index + 1 })).filter(line => line.text);
@@ -251,9 +278,11 @@ END`;
       let positions = Object.fromEntries(roleNames.map(role => [role, { ...value.formation.positions[role] }]));
       let holder = value.formation.holder;
       const routes = [];
+      const frames = [];
       value.pattern.steps.forEach((step, stepIndex) => {
         const starts = Object.fromEntries(roleNames.map(role => [role, { ...positions[role] }]));
         const nextPositions = Object.fromEntries(roleNames.map(role => [role, { ...positions[role] }]));
+        const holderBefore = holder;
         const passes = step.actions.filter(action => action.type === "PASS");
         if (passes.length > 1) throw new Error(`Step ${stepIndex + 1}: only one PASS is allowed.`);
         if (passes.length && passes[0].role !== holder) {
@@ -275,21 +304,28 @@ END`;
             end: nextPositions[action.role]
           });
         });
+        let pass = null;
         if (passes.length) {
-          const pass = passes[0];
+          pass = {
+            role: passes[0].role,
+            receiver: passes[0].receiver,
+            start: starts[passes[0].role],
+            end: nextPositions[passes[0].receiver]
+          };
           routes.push({
             type: "PASS",
             role: pass.role,
             receiver: pass.receiver,
             stepIndex,
-            start: starts[pass.role],
-            end: nextPositions[pass.receiver]
+            start: pass.start,
+            end: pass.end
           });
           holder = pass.receiver;
         }
+        frames.push({ starts, ends: nextPositions, holderBefore, holderAfter: holder, pass });
         positions = nextPositions;
       });
-      return { positions, holder, routes };
+      return { positions, holder, routes, frames };
     }
 
     function formatNumber(value) {
@@ -329,12 +365,105 @@ END`;
     }
 
     function moveRun(stepIndex, actionIndex, x, y) {
+      stopPlayback(false);
       const action = playbook.pattern.steps[stepIndex].actions[actionIndex];
       action.x = Math.max(0, Math.min(100, x));
       action.y = Math.max(0, Math.min(100, y));
       editor.value = serializeDsl(playbook);
       editor.removeAttribute("aria-invalid");
       render();
+    }
+
+    function lerp(a, b, t) {
+      return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+    }
+
+    function renderPlayers(positions, ballPosition, ballLabel) {
+      playersLayer.replaceChildren();
+      for (const role of roleNames) {
+        const player = element("g", {
+          class: `player ${roleTeams[role]}`,
+          role: "img",
+          "aria-label": role
+        });
+        setGroupPosition(player, fieldPoint(positions[role]));
+        const circle = element("circle", { r: 14 });
+        const label = element("text");
+        label.textContent = role.split(".")[1];
+        player.append(circle, label);
+        playersLayer.append(player);
+      }
+      const ball = element("g", {
+        class: "player ball",
+        role: "img",
+        "aria-label": ballLabel
+      });
+      const point = fieldPoint(ballPosition);
+      setGroupPosition(ball, { x: point.x + 10, y: point.y - 16 });
+      ball.append(element("circle", { r: 9 }));
+      const ballText = element("text", { y: ".5" });
+      ballText.textContent = "●";
+      ball.append(ballText);
+      playersLayer.append(ball);
+    }
+
+    function renderFrame(elapsed) {
+      const analysis = analyzePattern(playbook);
+      const frames = analysis.frames;
+      const slot = stepDuration + stepPause;
+      const totalDuration = frames.length * stepDuration + Math.max(0, frames.length - 1) * stepPause;
+      const clamped = Math.max(0, Math.min(elapsed, totalDuration));
+      const stepIndex = Math.min(frames.length - 1, Math.floor(clamped / slot));
+      const frame = frames[stepIndex];
+      const local = Math.min(stepDuration, clamped - stepIndex * slot);
+      const t = stepDuration ? local / stepDuration : 1;
+      const positions = Object.fromEntries(roleNames.map(role => [role, lerp(frame.starts[role], frame.ends[role], t)]));
+      let ballPosition = positions[frame.holderBefore];
+      let ballLabel = `Ball held by ${frame.holderBefore}`;
+      if (frame.pass) {
+        ballPosition = lerp(frame.pass.start, frame.pass.end, t);
+        ballLabel = t < 1
+          ? `Ball passing from ${frame.pass.role} to ${frame.pass.receiver}`
+          : `Ball held by ${frame.pass.receiver}`;
+      }
+      renderPlayers(positions, ballPosition, ballLabel);
+      stepReadout.textContent = `Step ${stepIndex + 1} / ${frames.length}`;
+      return clamped >= totalDuration;
+    }
+
+    function stopPlayback(resetView = true) {
+      if (playback?.raf) cancelAnimationFrame(playback.raf);
+      playback = null;
+      playToggle.textContent = "Play";
+      stepReadout.textContent = "";
+      if (resetView) render();
+    }
+
+    function tick(now) {
+      if (!playback || !playback.running) return;
+      const elapsed = playback.elapsed + (now - playback.startedAt);
+      const done = renderFrame(elapsed);
+      if (done) {
+        playback = null;
+        playToggle.textContent = "Replay";
+        return;
+      }
+      playback.raf = requestAnimationFrame(tick);
+    }
+
+    function togglePlayback() {
+      if (playback?.running) {
+        playback.elapsed += performance.now() - playback.startedAt;
+        playback.running = false;
+        cancelAnimationFrame(playback.raf);
+        playToggle.textContent = "Play";
+        return;
+      }
+      const elapsed = playback ? playback.elapsed : 0;
+      playback = { running: true, elapsed, startedAt: performance.now(), raf: null };
+      playToggle.textContent = "Pause";
+      renderFrame(elapsed);
+      playback.raf = requestAnimationFrame(tick);
     }
 
     function shortenEnd(start, end, amount) {
@@ -367,7 +496,6 @@ END`;
       }
       const keepEndpoints = new Set();
       routesLayer.replaceChildren();
-      playersLayer.replaceChildren();
       for (const route of analysis.routes) {
         const pass = route.type === "PASS";
         const team = pass ? "pass" : roleTeams[route.role];
@@ -398,31 +526,7 @@ END`;
       for (const node of [...endpointsLayer.children]) {
         if (!keepEndpoints.has(node.getAttribute("data-endpoint-id"))) node.remove();
       }
-      for (const role of roleNames) {
-        const player = element("g", {
-          class: `player ${roleTeams[role]}`,
-          role: "img",
-          "aria-label": role
-        });
-        setGroupPosition(player, fieldPoint(analysis.positions[role]));
-        const circle = element("circle", { r: 14 });
-        const label = element("text");
-        label.textContent = role.split(".")[1];
-        player.append(circle, label);
-        playersLayer.append(player);
-      }
-      const ball = element("g", {
-        class: "player ball",
-        role: "img",
-        "aria-label": `Ball held by ${analysis.holder}`
-      });
-      const holderPosition = fieldPoint(analysis.positions[analysis.holder]);
-      setGroupPosition(ball, { x: holderPosition.x + 10, y: holderPosition.y - 16 });
-      ball.append(element("circle", { r: 9 }));
-      const ballLabel = element("text", { y: ".5" });
-      ballLabel.textContent = "●";
-      ball.append(ballLabel);
-      playersLayer.append(ball);
+      renderPlayers(analysis.positions, analysis.positions[analysis.holder], `Ball held by ${analysis.holder}`);
     }
 
     function renderEndpoint(route, point, isFinal) {
@@ -494,6 +598,9 @@ END`;
     svg.addEventListener("pointerup", finishDrag);
     svg.addEventListener("pointercancel", finishDrag);
 
+    playToggle.addEventListener("click", togglePlayback);
+    resetButton.addEventListener("click", () => stopPlayback(true));
+
     editor.value = defaultDsl;
     playbook = parseDsl(editor.value);
     render();
@@ -501,7 +608,7 @@ END`;
       try {
         const parsed = parseDsl(editor.value);
         playbook = parsed;
-        render();
+        stopPlayback(true);
         editor.removeAttribute("aria-invalid");
         status.textContent = "Playbook DSL loaded.";
       } catch (error) {
