@@ -17,4 +17,4 @@ Specs and issues live in GitHub Issues. Use `gh` from this repo. See `docs/agent
 
 ### Domain docs
 
-This is a single-context repo. Read `GLOSSARY.md` and relevant ADRs before work. See `docs/agents/domain.md`.
+This is a single-context repo. Read `GLOSSARY.md`, `docs/rules.md`, and relevant ADRs before work. See `docs/agents/domain.md`.

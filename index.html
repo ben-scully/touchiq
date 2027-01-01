@@ -42,17 +42,23 @@
     .route.attacker { stroke: var(--coral); }
     .route.defender { stroke: var(--blue); }
     .route.pass { stroke: var(--gold); stroke-dasharray: 7 5; }
-    .endpoint { cursor: grab; }
+    .route.carry-halo { stroke: var(--gold); stroke-width: 7; stroke-opacity: .9; }
+    .step-badge circle { fill: #fbfcf9; stroke: var(--ink); stroke-width: 1.5; }
+    .step-badge text { fill: var(--ink); font: 800 9px "Avenir Next", Avenir, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+    .endpoint { cursor: grab; outline: none; }
     .endpoint:active { cursor: grabbing; }
     .endpoint circle { stroke: white; stroke-width: 2; }
     .endpoint.attacker circle { fill: var(--coral); }
     .endpoint.defender circle { fill: var(--blue); }
-    .endpoint:focus circle { stroke: var(--ink); stroke-width: 3; }
+    .endpoint.final circle { fill: transparent; stroke: transparent; stroke-width: 3; }
+    .endpoint.final:hover circle, .endpoint:focus circle { stroke: var(--ink); stroke-width: 3; }
     .key { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; color: var(--muted); font-size: 11px; }
     .key span { display: inline-flex; align-items: center; gap: 5px; }
     .swatch { width: 9px; height: 9px; border-radius: 50%; background: var(--coral); }
     .swatch.def { background: var(--blue); }
     .swatch.ball { background: var(--gold); }
+    .swatch.pass { width: 14px; height: 0; border-radius: 0; background: none; border-top: 3px dashed var(--gold); }
+    .swatch.carry { width: 14px; height: 6px; border-radius: 3px; background: var(--coral); border: 2px solid var(--gold); }
     label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 700; }
     .hint { margin: 0 0 10px; color: var(--muted); font-size: 12px; line-height: 1.45; }
     textarea {
@@ -119,7 +125,9 @@
         <div class="key" aria-label="Pitch legend">
           <span><i class="swatch"></i>Attack</span>
           <span><i class="swatch def"></i>Defence</span>
-          <span><i class="swatch ball"></i>Ball / pass</span>
+          <span><i class="swatch carry"></i>Ball carry</span>
+          <span><i class="swatch pass"></i>Pass</span>
+          <span><i class="swatch ball"></i>Ball</span>
         </div>
       </section>
       <section class="card" aria-label="Playbook DSL editor">
@@ -153,7 +161,6 @@ STEP
 A.L1 RUN 12 56
 A.L2 PASS A.R2
 A.L3 RUN 44 55
-A.R2 RUN 70 58
 A.R3 RUN 58 54
 STEP
 A.R2 RUN 48 38
@@ -229,7 +236,7 @@ END`;
         if (!actions.length) fail(stepLine, "A Step must contain at least one Action.");
         steps.push({ actions });
       }
-      if (!steps.length) fail(lines[index], "A Pattern must contain at least one STEP.");
+      if (!steps.length) fail(lines[index] || { number: lines.length + 1 }, "A Pattern must contain at least one STEP.");
       take(/^END$/, "Expected END.");
       if (index !== lines.length) fail(lines[index], "Unexpected content after END.");
       const value = {
@@ -255,17 +262,19 @@ END`;
         if (passes.length && passes[0].receiver === holder) {
           throw new Error(`Step ${stepIndex + 1}: a Role cannot PASS to itself.`);
         }
-        for (const action of step.actions) {
-          if (action.type !== "RUN") continue;
+        step.actions.forEach((action, actionIndex) => {
+          if (action.type !== "RUN") return;
           nextPositions[action.role] = { x: action.x, y: action.y };
           routes.push({
             type: "RUN",
             role: action.role,
             stepIndex,
+            actionIndex,
+            carry: action.role === holder,
             start: starts[action.role],
             end: nextPositions[action.role]
           });
-        }
+        });
         if (passes.length) {
           const pass = passes[0];
           routes.push({
@@ -328,26 +337,66 @@ END`;
       render();
     }
 
+    function shortenEnd(start, end, amount) {
+      const dx = (end.x - start.x) * pitchWidthScale;
+      const dy = end.y - start.y;
+      const length = Math.hypot(dx, dy);
+      if (length <= amount + 4) return end;
+      const ratio = (length - amount) / length;
+      return { x: start.x + (dx * ratio) / pitchWidthScale, y: start.y + dy * ratio };
+    }
+
+    function renderStepBadge(layer, stepIndex, start, end, t) {
+      const point = { x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t };
+      const badge = element("g", { class: "step-badge", "aria-hidden": "true" });
+      setGroupPosition(badge, point);
+      badge.append(element("circle", { r: 8 }));
+      const label = element("text");
+      label.textContent = String(stepIndex + 1);
+      badge.append(label);
+      layer.append(badge);
+    }
+
     function render() {
       const analysis = analyzePattern(playbook);
+      const showStepNumbers = playbook.pattern.steps.length > 1;
+      const badges = element("g", { class: "step-badges" });
+      const lastRunByRole = {};
+      for (const route of analysis.routes) {
+        if (route.type === "RUN") lastRunByRole[route.role] = route;
+      }
+      const keepEndpoints = new Set();
       routesLayer.replaceChildren();
       playersLayer.replaceChildren();
-      endpointsLayer.replaceChildren();
       for (const route of analysis.routes) {
         const pass = route.type === "PASS";
         const team = pass ? "pass" : roleTeams[route.role];
         const start = fieldPoint(route.start);
         const end = fieldPoint(route.end);
+        const isFinalRun = !pass && lastRunByRole[route.role] === route;
+        const lineEnd = shortenEnd(start, end, isFinalRun ? 13 : pass ? 8 : 6);
+        if (route.carry) {
+          routesLayer.append(element("path", {
+            class: "route carry-halo",
+            d: `M${start.x} ${start.y} L${lineEnd.x} ${lineEnd.y}`,
+            "aria-hidden": "true"
+          }));
+        }
         const path = element("path", {
           class: `route ${team}`,
-          d: `M${start.x} ${start.y} L${end.x} ${end.y}`,
+          d: `M${start.x} ${start.y} L${lineEnd.x} ${lineEnd.y}`,
           "marker-end": pass ? "url(#arrow-ball)" : `url(#arrow-${team})`,
           "aria-label": pass
             ? `Step ${route.stepIndex + 1}: PASS from ${route.role} to ${route.receiver}`
-            : `Step ${route.stepIndex + 1}: ${route.role} RUN`
+            : `Step ${route.stepIndex + 1}: ${route.role} RUN${route.carry ? " with ball" : ""}`
         });
         routesLayer.append(path);
-        if (!pass) renderEndpoint(route, end);
+        if (showStepNumbers) renderStepBadge(badges, route.stepIndex, start, lineEnd, pass ? 0.5 : 0.3);
+        if (!pass) keepEndpoints.add(renderEndpoint(route, end, isFinalRun));
+      }
+      if (showStepNumbers) routesLayer.append(badges);
+      for (const node of [...endpointsLayer.children]) {
+        if (!keepEndpoints.has(node.getAttribute("data-endpoint-id"))) node.remove();
       }
       for (const role of roleNames) {
         const player = element("g", {
@@ -376,40 +425,46 @@ END`;
       playersLayer.append(ball);
     }
 
-    function renderEndpoint(route, point) {
-      const action = playbook.pattern.steps[route.stepIndex].actions.find(candidate =>
-        candidate.type === "RUN" && candidate.role === route.role && candidate.x === route.end.x && candidate.y === route.end.y
-      );
-      const actionIndex = playbook.pattern.steps[route.stepIndex].actions.indexOf(action);
+    function renderEndpoint(route, point, isFinal) {
+      const actionIndex = route.actionIndex;
       const team = roleTeams[route.role];
-      const endpoint = element("g", {
-        class: `endpoint ${team}`,
-        role: "button",
-        tabindex: "0",
-        "aria-label": `Step ${route.stepIndex + 1}, ${route.role} RUN endpoint; drag or use arrow keys`,
-        "data-endpoint-id": `${route.stepIndex}-${actionIndex}`
-      });
+      const id = `${route.stepIndex}-${actionIndex}`;
+      let endpoint = endpointsLayer.querySelector(`[data-endpoint-id="${id}"]`);
+      if (!endpoint) {
+        endpoint = element("g", {
+          role: "button",
+          tabindex: "0",
+          "data-endpoint-id": id
+        });
+        endpoint.append(element("circle"));
+        endpoint.addEventListener("pointerdown", event => {
+          if (event.button !== 0) return;
+          const { stepIndex, actionIndex: idx, role } = endpoint._route;
+          endpoint.focus();
+          dragging = { stepIndex, actionIndex: idx, pointerId: event.pointerId, role };
+          svg.setPointerCapture(event.pointerId);
+          event.preventDefault();
+        });
+        endpoint.addEventListener("keydown", event => {
+          const delta = {
+            ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+            ArrowUp: [0, -1], ArrowDown: [0, 1]
+          }[event.key];
+          if (!delta) return;
+          event.preventDefault();
+          const { stepIndex, actionIndex: idx, role } = endpoint._route;
+          const action = playbook.pattern.steps[stepIndex].actions[idx];
+          moveRun(stepIndex, idx, action.x + delta[0], action.y + delta[1]);
+          status.textContent = `Step ${stepIndex + 1}, ${role} RUN destination updated.`;
+        });
+        endpointsLayer.append(endpoint);
+      }
+      endpoint._route = { stepIndex: route.stepIndex, actionIndex, role: route.role };
+      endpoint.setAttribute("class", `endpoint ${team}${isFinal ? " final" : ""}`);
+      endpoint.setAttribute("aria-label", `Step ${route.stepIndex + 1}, ${route.role} RUN endpoint; drag or use arrow keys`);
       setGroupPosition(endpoint, point);
-      endpoint.append(element("circle", { r: 7 }));
-      endpoint.addEventListener("pointerdown", event => {
-        if (event.button !== 0) return;
-        dragging = { stepIndex: route.stepIndex, actionIndex, pointerId: event.pointerId, role: route.role };
-        svg.setPointerCapture(event.pointerId);
-        event.preventDefault();
-      });
-      endpoint.addEventListener("keydown", event => {
-        const delta = {
-          ArrowLeft: [-1, 0], ArrowRight: [1, 0],
-          ArrowUp: [0, -1], ArrowDown: [0, 1]
-        }[event.key];
-        if (!delta) return;
-        event.preventDefault();
-        const action = playbook.pattern.steps[route.stepIndex].actions[actionIndex];
-        moveRun(route.stepIndex, actionIndex, action.x + delta[0], action.y + delta[1]);
-        svg.querySelector(`[data-endpoint-id="${route.stepIndex}-${actionIndex}"]`)?.focus();
-        status.textContent = `Step ${route.stepIndex + 1}, ${route.role} RUN destination updated.`;
-      });
-      endpointsLayer.append(endpoint);
+      endpoint.firstChild.setAttribute("r", isFinal ? 14 : 7);
+      return id;
     }
 
     function toPitchPoint(event) {
