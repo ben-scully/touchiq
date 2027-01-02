@@ -23,16 +23,13 @@
       color: var(--ink);
       font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
     }
-    main { width: min(1100px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0; }
-    .eyebrow { margin: 0 0 7px; color: var(--grass-dark); font-size: 11px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; }
-    h1 { margin: 0; font: 500 clamp(28px, 5vw, 40px)/1.1 Georgia, "Times New Roman", serif; }
-    .subhead { margin: 8px 0 18px; color: var(--muted); font-size: 14px; }
-    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, .9fr); gap: 18px; align-items: start; }
+    main { width: min(1240px, calc(100% - 24px)); margin: 0 auto; padding: 14px 0 28px; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 14px; align-items: start; }
     .card { min-width: 0; padding: 14px; border: 1px solid #d8e1d5; border-radius: 9px; background: #fff; }
     .card h2 { margin: 0; font-size: 14px; }
     .pitch-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    .controls { display: flex; align-items: center; gap: 6px; }
-    .controls button {
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .controls button, .controls select {
       padding: 5px 10px;
       border: 1px solid #c9d5ca;
       border-radius: 6px;
@@ -41,15 +38,22 @@
       font: 700 12px "Avenir Next", Avenir, sans-serif;
       cursor: pointer;
     }
+    .controls select { max-width: 140px; }
+    .controls select:disabled { opacity: .45; cursor: not-allowed; }
     .controls button.primary { border-color: var(--grass-dark); background: var(--grass-dark); color: #fff; }
+    .controls button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
     .controls button:focus-visible { outline: 2px solid #65c0c5; outline-offset: 2px; }
+    .controls button:disabled { opacity: .45; cursor: not-allowed; }
+    .ball-handle { cursor: grab; outline: none; }
+    .ball-handle:active { cursor: grabbing; }
+    .ball-handle:focus circle { stroke: var(--ink); stroke-width: 3; }
     .step-readout { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; margin-right: 4px; }
-    .pitch { display: block; width: 100%; max-height: 72vh; touch-action: none; }
+    .pitch { display: block; width: 100%; max-height: 82vh; touch-action: none; }
     .player { cursor: default; }
-    .player circle { stroke: white; stroke-width: 2.5; }
-    .player text { font: 700 10px "Avenir Next", Avenir, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-    .player.attacker circle { fill: var(--coral); }
-    .player.defender circle { fill: var(--blue); }
+    .player rect, .player circle { stroke: white; stroke-width: 2.5; }
+    .player text { font: 800 13px "Avenir Next", Avenir, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+    .player.attacker rect, .player.attacker circle { fill: var(--coral); }
+    .player.defender rect, .player.defender circle { fill: var(--blue); }
     .player.ball circle { fill: var(--gold); stroke: #594c28; }
     .player.ball text { font-size: 8px; }
     .route { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -64,8 +68,8 @@
     .endpoint circle { stroke: white; stroke-width: 2; }
     .endpoint.attacker circle { fill: var(--coral); }
     .endpoint.defender circle { fill: var(--blue); }
-    .endpoint.final circle { fill: transparent; stroke: transparent; stroke-width: 3; }
-    .endpoint.final:hover circle, .endpoint:focus circle { stroke: var(--ink); stroke-width: 3; }
+    .endpoint.final rect { fill: transparent; stroke: transparent; stroke-width: 3; }
+    .endpoint.final:hover rect, .endpoint.final:focus rect, .endpoint:focus circle { stroke: var(--ink); stroke-width: 3; }
     .key { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; color: var(--muted); font-size: 11px; }
     .key span { display: inline-flex; align-items: center; gap: 5px; }
     .swatch { width: 9px; height: 9px; border-radius: 50%; background: var(--coral); }
@@ -99,20 +103,23 @@
 </head>
 <body>
   <main>
-    <p class="eyebrow">Touch rugby · playbook</p>
-    <h1>Build a pattern.</h1>
-    <p class="subhead">Edit the DSL or drag a route endpoint. The pitch shows every step.</p>
     <div class="workspace">
-      <section class="card" aria-label="Touch rugby pitch">
+      <section class="card" aria-label="Touch rugby field">
         <div class="pitch-head">
-          <h2>Pitch</h2>
+          <h2>Field</h2>
           <div class="controls" aria-label="Playback controls">
             <span class="step-readout" id="step-readout" aria-live="polite"></span>
+            <button type="button" id="setup-toggle" aria-pressed="false">Setup</button>
+            <button type="button" id="save-formation" title="Save current Formation">Save</button>
+            <select id="saved-formation-select" aria-label="Saved formations" disabled>
+              <option value="">No saved</option>
+            </select>
+            <button type="button" id="restore-formation" title="Reset to selected saved Formation" disabled>Restore</button>
             <button type="button" class="primary" id="play-toggle">Play</button>
             <button type="button" id="reset-view">Reset</button>
           </div>
         </div>
-        <svg class="pitch" id="pitch" viewBox="0 0 700 840" role="group" aria-label="Vertical touch rugby pitch">
+        <svg class="pitch" id="pitch" viewBox="0 0 700 840" role="group" aria-label="Vertical touch rugby field">
           <defs>
             <marker id="arrow-attacker" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="strokeWidth">
               <path d="M0 0 L8 4 L0 8 Z" fill="var(--coral)"/>
@@ -143,7 +150,7 @@
             <g id="endpoints"></g>
           </g>
         </svg>
-        <div class="key" aria-label="Pitch legend">
+        <div class="key" aria-label="Field legend">
           <span><i class="swatch"></i>Attack</span>
           <span><i class="swatch def"></i>Defence</span>
           <span><i class="swatch carry"></i>Ball carry</span>
@@ -153,7 +160,7 @@
       </section>
       <section class="card" aria-label="Playbook DSL editor">
         <label for="dsl">Playbook DSL</label>
-        <p class="hint">Use one Formation and one Pattern. Repeat STEP for each group of simultaneous actions. Coordinates range from 0 to 100. Use RUN x y or PASS role.</p>
+        <p class="hint">Use one Formation, and optionally one Pattern. Repeat STEP for each group of simultaneous actions. Coordinates range from 0 to 100. Use RUN x y or PASS role.</p>
         <textarea id="dsl" spellcheck="false" aria-describedby="status"></textarea>
         <p class="status" id="status" role="status" aria-live="polite">Starting Playbook loaded.</p>
       </section>
@@ -195,6 +202,10 @@ END`;
     const status = document.querySelector("#status");
     const playToggle = document.querySelector("#play-toggle");
     const resetButton = document.querySelector("#reset-view");
+    const setupToggle = document.querySelector("#setup-toggle");
+    const saveFormationButton = document.querySelector("#save-formation");
+    const savedFormationSelect = document.querySelector("#saved-formation-select");
+    const restoreFormationButton = document.querySelector("#restore-formation");
     const stepReadout = document.querySelector("#step-readout");
     const pitchWidthScale = 1.4;
     const xOrigin = 18;
@@ -203,9 +214,16 @@ END`;
     const yScale = 8.04;
     const stepDuration = 1100;
     const stepPause = 200;
+    const savedFormationsKey = "touchiq.savedFormations";
     let playbook;
     let dragging = null;
     let playback = null;
+    let manualMode = false;
+    let savedFormations = {};
+    try {
+      const raw = localStorage.getItem(savedFormationsKey);
+      if (raw) savedFormations = JSON.parse(raw) || {};
+    } catch {}
 
     function parseDsl(source) {
       const lines = source.split(/\r?\n/).map((text, index) => ({ text: text.trim(), number: index + 1 })).filter(line => line.text);
@@ -235,6 +253,12 @@ END`;
       }
       const { line: ballLine, match: ballMatch } = take(/^BALL ([AD]\.[LR][123])$/, "Expected BALL <role>.");
       if (!roleNames.includes(ballMatch[1])) fail(ballLine, `Unknown ball-holder Role ${ballMatch[1]}.`);
+      if (index === lines.length) {
+        return {
+          formation: { name: formationHeader[1], positions, holder: ballMatch[1] },
+          pattern: null
+        };
+      }
       const { match: patternHeader } = take(new RegExp(`^PATTERN (${namePattern}) FROM (${namePattern})$`), "Expected PATTERN <name> FROM <formation>.");
       if (patternHeader[2] !== formationHeader[1]) fail(lines[index - 1], `Unknown Formation ${patternHeader[2]}.`);
       const steps = [];
@@ -279,6 +303,7 @@ END`;
       let holder = value.formation.holder;
       const routes = [];
       const frames = [];
+      if (!value.pattern) return { positions, holder, routes, frames };
       value.pattern.steps.forEach((step, stepIndex) => {
         const starts = Object.fromEntries(roleNames.map(role => [role, { ...positions[role] }]));
         const nextPositions = Object.fromEntries(roleNames.map(role => [role, { ...positions[role] }]));
@@ -334,6 +359,12 @@ END`;
 
     function serializeDsl(value) {
       const positions = roleNames.map(role => `${role} ${formatNumber(value.formation.positions[role].x)} ${formatNumber(value.formation.positions[role].y)}`);
+      const header = [
+        `FORMATION ${value.formation.name}`,
+        ...positions,
+        `BALL ${value.formation.holder}`
+      ];
+      if (!value.pattern) return header.join("\n");
       const steps = value.pattern.steps.flatMap(step => [
         "STEP",
         ...step.actions.map(action => action.type === "RUN"
@@ -341,9 +372,7 @@ END`;
           : `${action.role} PASS ${action.receiver}`)
       ]);
       return [
-        `FORMATION ${value.formation.name}`,
-        ...positions,
-        `BALL ${value.formation.holder}`,
+        ...header,
         `PATTERN ${value.pattern.name} FROM ${value.formation.name}`,
         ...steps,
         "END"
@@ -364,6 +393,17 @@ END`;
       return node;
     }
 
+    function moveFormationRole(role, x, y) {
+      stopPlayback(false);
+      playbook.formation.positions[role] = {
+        x: Math.max(0, Math.min(100, x)),
+        y: Math.max(0, Math.min(100, y))
+      };
+      editor.value = serializeDsl(playbook);
+      editor.removeAttribute("aria-invalid");
+      render();
+    }
+
     function moveRun(stepIndex, actionIndex, x, y) {
       stopPlayback(false);
       const action = playbook.pattern.steps[stepIndex].actions[actionIndex];
@@ -378,7 +418,29 @@ END`;
       return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
     }
 
-    function renderPlayers(positions, ballPosition, ballLabel) {
+    function nearestRole(position) {
+      let best = roleNames[0];
+      let bestDistance = Infinity;
+      for (const role of roleNames) {
+        const candidate = playbook.formation.positions[role];
+        const distance = Math.hypot((candidate.x - position.x) * pitchWidthScale, candidate.y - position.y);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = role;
+        }
+      }
+      return best;
+    }
+
+    function setFormationHolder(role) {
+      stopPlayback(false);
+      playbook.formation.holder = role;
+      editor.value = serializeDsl(playbook);
+      editor.removeAttribute("aria-invalid");
+      render();
+    }
+
+    function renderPlayers(positions, ballPosition, ballLabel, draggableBall = false) {
       playersLayer.replaceChildren();
       for (const role of roleNames) {
         const player = element("g", {
@@ -387,19 +449,28 @@ END`;
           "aria-label": role
         });
         setGroupPosition(player, fieldPoint(positions[role]));
-        const circle = element("circle", { r: 14 });
+        const shape = element("rect", { x: -20, y: -11, width: 40, height: 22, rx: 11 });
         const label = element("text");
         label.textContent = role.split(".")[1];
-        player.append(circle, label);
+        player.append(shape, label);
         playersLayer.append(player);
       }
       const ball = element("g", {
-        class: "player ball",
-        role: "img",
-        "aria-label": ballLabel
+        class: `player ball${draggableBall ? " ball-handle" : ""}`,
+        role: draggableBall ? "button" : "img",
+        "aria-label": draggableBall ? `${ballLabel}; drag to another role` : ballLabel
       });
+      if (draggableBall) {
+        ball.setAttribute("tabindex", "0");
+        ball.addEventListener("pointerdown", event => {
+          if (event.button !== 0) return;
+          dragging = { ball: true, pointerId: event.pointerId };
+          svg.setPointerCapture(event.pointerId);
+          event.preventDefault();
+        });
+      }
       const point = fieldPoint(ballPosition);
-      setGroupPosition(ball, { x: point.x + 10, y: point.y - 16 });
+      setGroupPosition(ball, { x: point.x + 14, y: point.y - 17 });
       ball.append(element("circle", { r: 9 }));
       const ballText = element("text", { y: ".5" });
       ballText.textContent = "●";
@@ -487,8 +558,16 @@ END`;
     }
 
     function render() {
-      const analysis = analyzePattern(playbook);
-      const showStepNumbers = playbook.pattern.steps.length > 1;
+      const hasPattern = Boolean(playbook.pattern);
+      const isSetup = manualMode || !hasPattern;
+      setupToggle.setAttribute("aria-pressed", String(isSetup));
+      setupToggle.disabled = !hasPattern;
+      playToggle.disabled = isSetup;
+      resetButton.disabled = isSetup;
+      const analysis = isSetup
+        ? { positions: playbook.formation.positions, holder: playbook.formation.holder, routes: [], frames: [] }
+        : analyzePattern(playbook);
+      const showStepNumbers = !isSetup && playbook.pattern.steps.length > 1;
       const badges = element("g", { class: "step-badges" });
       const lastRunByRole = {};
       for (const route of analysis.routes) {
@@ -496,43 +575,52 @@ END`;
       }
       const keepEndpoints = new Set();
       routesLayer.replaceChildren();
-      for (const route of analysis.routes) {
-        const pass = route.type === "PASS";
-        const team = pass ? "pass" : roleTeams[route.role];
-        const start = fieldPoint(route.start);
-        const end = fieldPoint(route.end);
-        const isFinalRun = !pass && lastRunByRole[route.role] === route;
-        const lineEnd = shortenEnd(start, end, isFinalRun ? 13 : pass ? 8 : 6);
-        if (route.carry) {
-          routesLayer.append(element("path", {
-            class: "route carry-halo",
+      if (!isSetup) {
+        for (const route of analysis.routes) {
+          const pass = route.type === "PASS";
+          const team = pass ? "pass" : roleTeams[route.role];
+          const start = fieldPoint(route.start);
+          const end = fieldPoint(route.end);
+          const isFinalRun = !pass && lastRunByRole[route.role] === route;
+          const lineEnd = shortenEnd(start, end, isFinalRun ? 13 : pass ? 8 : 6);
+          if (route.carry) {
+            routesLayer.append(element("path", {
+              class: "route carry-halo",
+              d: `M${start.x} ${start.y} L${lineEnd.x} ${lineEnd.y}`,
+              "aria-hidden": "true"
+            }));
+          }
+          const path = element("path", {
+            class: `route ${team}`,
             d: `M${start.x} ${start.y} L${lineEnd.x} ${lineEnd.y}`,
-            "aria-hidden": "true"
-          }));
+            "marker-end": pass ? "url(#arrow-ball)" : `url(#arrow-${team})`,
+            "aria-label": pass
+              ? `Step ${route.stepIndex + 1}: PASS from ${route.role} to ${route.receiver}`
+              : `Step ${route.stepIndex + 1}: ${route.role} RUN${route.carry ? " with ball" : ""}`
+          });
+          routesLayer.append(path);
+          if (showStepNumbers) renderStepBadge(badges, route.stepIndex, start, lineEnd, pass ? 0.5 : 0.3);
+          if (!pass) keepEndpoints.add(renderEndpoint(route, end, isFinalRun));
         }
-        const path = element("path", {
-          class: `route ${team}`,
-          d: `M${start.x} ${start.y} L${lineEnd.x} ${lineEnd.y}`,
-          "marker-end": pass ? "url(#arrow-ball)" : `url(#arrow-${team})`,
-          "aria-label": pass
-            ? `Step ${route.stepIndex + 1}: PASS from ${route.role} to ${route.receiver}`
-            : `Step ${route.stepIndex + 1}: ${route.role} RUN${route.carry ? " with ball" : ""}`
-        });
-        routesLayer.append(path);
-        if (showStepNumbers) renderStepBadge(badges, route.stepIndex, start, lineEnd, pass ? 0.5 : 0.3);
-        if (!pass) keepEndpoints.add(renderEndpoint(route, end, isFinalRun));
+        if (showStepNumbers) routesLayer.append(badges);
+      } else {
+        for (const role of roleNames) {
+          keepEndpoints.add(renderEndpoint({ formation: true, role }, fieldPoint(analysis.positions[role]), true));
+        }
       }
-      if (showStepNumbers) routesLayer.append(badges);
       for (const node of [...endpointsLayer.children]) {
         if (!keepEndpoints.has(node.getAttribute("data-endpoint-id"))) node.remove();
       }
-      renderPlayers(analysis.positions, analysis.positions[analysis.holder], `Ball held by ${analysis.holder}`);
+      renderPlayers(analysis.positions, analysis.positions[analysis.holder], `Ball held by ${analysis.holder}`, isSetup);
+      if (isSetup) {
+        const ball = playersLayer.querySelector(".ball-handle");
+        if (ball) playersLayer.append(ball);
+      }
     }
 
     function renderEndpoint(route, point, isFinal) {
-      const actionIndex = route.actionIndex;
       const team = roleTeams[route.role];
-      const id = `${route.stepIndex}-${actionIndex}`;
+      const id = route.formation ? `formation-${route.role}` : `${route.stepIndex}-${route.actionIndex}`;
       let endpoint = endpointsLayer.querySelector(`[data-endpoint-id="${id}"]`);
       if (!endpoint) {
         endpoint = element("g", {
@@ -543,9 +631,9 @@ END`;
         endpoint.append(element("circle"));
         endpoint.addEventListener("pointerdown", event => {
           if (event.button !== 0) return;
-          const { stepIndex, actionIndex: idx, role } = endpoint._route;
+          const target = endpoint._route;
           endpoint.focus();
-          dragging = { stepIndex, actionIndex: idx, pointerId: event.pointerId, role };
+          dragging = { ...target, pointerId: event.pointerId };
           svg.setPointerCapture(event.pointerId);
           event.preventDefault();
         });
@@ -556,18 +644,33 @@ END`;
           }[event.key];
           if (!delta) return;
           event.preventDefault();
-          const { stepIndex, actionIndex: idx, role } = endpoint._route;
-          const action = playbook.pattern.steps[stepIndex].actions[idx];
-          moveRun(stepIndex, idx, action.x + delta[0], action.y + delta[1]);
-          status.textContent = `Step ${stepIndex + 1}, ${role} RUN destination updated.`;
+          const target = endpoint._route;
+          if (target.formation) {
+            const current = playbook.formation.positions[target.role];
+            moveFormationRole(target.role, current.x + delta[0], current.y + delta[1]);
+            status.textContent = `${target.role} Formation position updated.`;
+          } else {
+            const action = playbook.pattern.steps[target.stepIndex].actions[target.actionIndex];
+            moveRun(target.stepIndex, target.actionIndex, action.x + delta[0], action.y + delta[1]);
+            status.textContent = `Step ${target.stepIndex + 1}, ${target.role} RUN destination updated.`;
+          }
         });
         endpointsLayer.append(endpoint);
       }
-      endpoint._route = { stepIndex: route.stepIndex, actionIndex, role: route.role };
+      endpoint._route = route.formation
+        ? { formation: true, role: route.role }
+        : { formation: false, stepIndex: route.stepIndex, actionIndex: route.actionIndex, role: route.role };
       endpoint.setAttribute("class", `endpoint ${team}${isFinal ? " final" : ""}`);
-      endpoint.setAttribute("aria-label", `Step ${route.stepIndex + 1}, ${route.role} RUN endpoint; drag or use arrow keys`);
+      endpoint.setAttribute("aria-label", route.formation
+        ? `${route.role} Formation position; drag or use arrow keys`
+        : `Step ${route.stepIndex + 1}, ${route.role} RUN endpoint; drag or use arrow keys`);
       setGroupPosition(endpoint, point);
-      endpoint.firstChild.setAttribute("r", isFinal ? 14 : 7);
+      const expectedTag = isFinal ? "rect" : "circle";
+      if (endpoint.firstChild.tagName !== expectedTag) {
+        endpoint.replaceChildren(element(expectedTag, isFinal
+          ? { x: -20, y: -11, width: 40, height: 22, rx: 11 }
+          : { r: 7 }));
+      }
       return id;
     }
 
@@ -582,22 +685,118 @@ END`;
     svg.addEventListener("pointermove", event => {
       if (!dragging || dragging.pointerId !== event.pointerId) return;
       const point = toPitchPoint(event);
-      moveRun(
-        dragging.stepIndex,
-        dragging.actionIndex,
-        (point.x - xOrigin) / xScale,
-        (point.y - yOrigin) / yScale
-      );
-      status.textContent = `Moving Step ${dragging.stepIndex + 1}, ${dragging.role} RUN endpoint.`;
+      const x = Math.max(0, Math.min(100, (point.x - xOrigin) / xScale));
+      const y = Math.max(0, Math.min(100, (point.y - yOrigin) / yScale));
+      if (dragging.ball) {
+        const ball = playersLayer.querySelector(".ball-handle");
+        if (ball) setGroupPosition(ball, fieldPoint({ x, y }));
+        status.textContent = `Moving ball near ${nearestRole({ x, y })}.`;
+      } else if (dragging.formation) {
+        moveFormationRole(dragging.role, x, y);
+        status.textContent = `Moving ${dragging.role} Formation position.`;
+      } else {
+        moveRun(dragging.stepIndex, dragging.actionIndex, x, y);
+        status.textContent = `Moving Step ${dragging.stepIndex + 1}, ${dragging.role} RUN endpoint.`;
+      }
     });
     const finishDrag = event => {
       if (!dragging || dragging.pointerId !== event.pointerId) return;
-      status.textContent = `Step ${dragging.stepIndex + 1}, ${dragging.role} RUN destination updated.`;
+      if (dragging.ball) {
+        const point = toPitchPoint(event);
+        const x = Math.max(0, Math.min(100, (point.x - xOrigin) / xScale));
+        const y = Math.max(0, Math.min(100, (point.y - yOrigin) / yScale));
+        const role = nearestRole({ x, y });
+        setFormationHolder(role);
+        status.textContent = `Ball moved to ${role}.`;
+      } else {
+        status.textContent = dragging.formation
+          ? `${dragging.role} Formation position updated.`
+          : `Step ${dragging.stepIndex + 1}, ${dragging.role} RUN destination updated.`;
+      }
       dragging = null;
     };
     svg.addEventListener("pointerup", finishDrag);
     svg.addEventListener("pointercancel", finishDrag);
 
+    function cloneFormation(formation) {
+      return {
+        name: formation.name,
+        holder: formation.holder,
+        positions: Object.fromEntries(roleNames.map(role => [role, { ...formation.positions[role] }]))
+      };
+    }
+
+    function toDslName(name, fallback) {
+      return name.trim().replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^[^A-Za-z]+/, "") || fallback;
+    }
+
+    function refreshSavedFormations(selected) {
+      const names = Object.keys(savedFormations);
+      savedFormationSelect.replaceChildren();
+      if (!names.length) {
+        const option = document.createElement("option");
+        option.value = "";
+        option.textContent = "No saved";
+        savedFormationSelect.append(option);
+        savedFormationSelect.disabled = true;
+        restoreFormationButton.disabled = true;
+        return;
+      }
+      for (const name of names) {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name;
+        savedFormationSelect.append(option);
+      }
+      savedFormationSelect.value = selected && savedFormations[selected] ? selected : names[0];
+      savedFormationSelect.disabled = false;
+      restoreFormationButton.disabled = false;
+    }
+
+    saveFormationButton.addEventListener("click", () => {
+      const input = window.prompt("Formation name:", playbook.formation.name);
+      if (input === null) return;
+      const label = input.trim();
+      if (!label) {
+        status.textContent = "Formation name cannot be empty.";
+        return;
+      }
+      const snapshot = cloneFormation(playbook.formation);
+      snapshot.name = toDslName(label, playbook.formation.name);
+      savedFormations[label] = snapshot;
+      try { localStorage.setItem(savedFormationsKey, JSON.stringify(savedFormations)); } catch {}
+      refreshSavedFormations(label);
+      status.textContent = `Formation "${label}" saved.`;
+    });
+    restoreFormationButton.addEventListener("click", () => {
+      const label = savedFormationSelect.value;
+      const selected = savedFormations[label];
+      if (!selected) return;
+      playbook.formation = cloneFormation(selected);
+      if (playbook.pattern) {
+        try { analyzePattern(playbook); } catch { manualMode = true; }
+      }
+      editor.value = serializeDsl(playbook);
+      editor.removeAttribute("aria-invalid");
+      stopPlayback(true);
+      status.textContent = `Reset to saved Formation "${label}".`;
+    });
+    refreshSavedFormations();
+
+    setupToggle.addEventListener("click", () => {
+      try {
+        if (manualMode) analyzePattern(playbook);
+        manualMode = !manualMode;
+        stopPlayback(true);
+        editor.removeAttribute("aria-invalid");
+        status.textContent = manualMode
+          ? "Setup mode: drag any player or the ball."
+          : "Pattern mode.";
+      } catch (error) {
+        editor.setAttribute("aria-invalid", "true");
+        status.textContent = error.message;
+      }
+    });
     playToggle.addEventListener("click", togglePlayback);
     resetButton.addEventListener("click", () => stopPlayback(true));
 
