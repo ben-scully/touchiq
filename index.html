@@ -95,6 +95,17 @@
     textarea:focus { outline: 2px solid #65c0c5; outline-offset: 2px; }
     textarea[aria-invalid="true"] { border-color: #a33c2b; }
     .status { min-height: 18px; margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+    .prototypes { margin-top: 18px; }
+    .prototypes h3.group-title { margin: 14px 0 8px; font-size: 13px; }
+    .prototypes h3.group-title:first-of-type { margin-top: 10px; }
+    .prototypes p { margin: 4px 0 10px; color: var(--muted); font-size: 12px; }
+    .proto-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 760px) { .proto-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }
+    .proto-item { margin: 0; border: 1px solid #d8e1d5; border-radius: 7px; padding: 10px; background: #fbfcf9; }
+    .proto-item h4 { margin: 0 0 6px; font-size: 12px; }
+    .proto-item svg { display: block; width: 100%; height: 68px; border-radius: 5px; }
+    .proto-item svg text { font: 800 13px "Avenir Next", Avenir, sans-serif; text-anchor: middle; dominant-baseline: central; }
+    .proto-item small { display: block; margin-top: 6px; color: var(--muted); font-size: 11px; line-height: 1.35; }
     @media (max-width: 760px) {
       .workspace { grid-template-columns: 1fr; }
       textarea { min-height: 360px; }
@@ -119,7 +130,7 @@
             <button type="button" id="reset-view">Reset</button>
           </div>
         </div>
-        <svg class="pitch" id="pitch" viewBox="0 0 700 840" role="group" aria-label="Vertical touch rugby field">
+        <svg class="pitch" id="pitch" viewBox="-16 0 732 840" role="group" aria-label="Vertical touch rugby field">
           <defs>
             <marker id="arrow-attacker" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="strokeWidth">
               <path d="M0 0 L8 4 L0 8 Z" fill="var(--coral)"/>
@@ -139,6 +150,8 @@
             <path d="M3 73 H497 M3 767 H497" stroke="#f5f2df" stroke-width="3"/>
             <path d="M3 143 H497 M3 697 H497 M3 321 H497 M3 519 H497" stroke="#f5f2df" stroke-opacity=".7" stroke-width="2" stroke-dasharray="10 8"/>
             <path d="M3 420 H497" stroke="#f5f2df" stroke-opacity=".8" stroke-width="2"/>
+            <path d="M-4 321 V519" stroke="var(--blue)" stroke-width="6" stroke-linecap="round"/>
+            <path d="M504 321 V519" stroke="var(--coral)" stroke-width="6" stroke-linecap="round"/>
             <g fill="#f5f2df" stroke="#3f7651" stroke-width="4" paint-order="stroke" font-size="13" font-weight="700" font-family="sans-serif">
               <text x="484" y="148" text-anchor="end">7m</text>
               <text x="484" y="326" text-anchor="end">10m</text>
@@ -165,6 +178,156 @@
         <p class="status" id="status" role="status" aria-live="polite">Starting Playbook loaded.</p>
       </section>
     </div>
+    <section class="card prototypes" aria-label="Colour and turf prototypes">
+      <h2>Colour &amp; turf prototypes</h2>
+      <p>Comparison swatches at real player proportions (40×22 oblong, 13px bold). Current field colours are unchanged.</p>
+
+      <h3 class="group-title">Player &amp; label contrast (on current grass #4d895f)</h3>
+      <div class="proto-grid">
+        <figure class="proto-item">
+          <h4>A. Current (coral / teal + dark ink)</h4>
+          <svg viewBox="0 0 200 68" style="background:#4d895f" role="img" aria-label="Current player colors">
+            <rect x="35" y="23" width="40" height="22" rx="11" fill="#f07d62" stroke="#fff" stroke-width="2.5"/>
+            <text x="55" y="34" fill="#17372d">L2</text>
+            <rect x="125" y="23" width="40" height="22" rx="11" fill="#65c0c5" stroke="#fff" stroke-width="2.5"/>
+            <text x="145" y="34" fill="#17372d">R2</text>
+          </svg>
+          <small>Attack #f07d62 / Defence #65c0c5 · Text #17372d</small>
+        </figure>
+        <figure class="proto-item">
+          <h4>B. Red / navy + white text</h4>
+          <svg viewBox="0 0 200 68" style="background:#4d895f" role="img" aria-label="Red and navy with white text">
+            <rect x="35" y="23" width="40" height="22" rx="11" fill="#c93b2b" stroke="#fff" stroke-width="2.5"/>
+            <text x="55" y="34" fill="#fff">L2</text>
+            <rect x="125" y="23" width="40" height="22" rx="11" fill="#1f4e79" stroke="#fff" stroke-width="2.5"/>
+            <text x="145" y="34" fill="#fff">R2</text>
+          </svg>
+          <small>Attack #c93b2b / Defence #1f4e79 · Text #ffffff</small>
+        </figure>
+        <figure class="proto-item">
+          <h4>C. Deep coral / deep teal + white</h4>
+          <svg viewBox="0 0 200 68" style="background:#4d895f" role="img" aria-label="Deep coral and deep teal with white text">
+            <rect x="35" y="23" width="40" height="22" rx="11" fill="#c94b34" stroke="#fff" stroke-width="2.5"/>
+            <text x="55" y="34" fill="#fff">L2</text>
+            <rect x="125" y="23" width="40" height="22" rx="11" fill="#1f707a" stroke="#fff" stroke-width="2.5"/>
+            <text x="145" y="34" fill="#fff">R2</text>
+          </svg>
+          <small>Attack #c94b34 / Defence #1f707a · Text #ffffff</small>
+        </figure>
+        <figure class="proto-item">
+          <h4>D. White fill + coloured border</h4>
+          <svg viewBox="0 0 200 68" style="background:#4d895f" role="img" aria-label="White fill with colored borders and dark text">
+            <rect x="35" y="23" width="40" height="22" rx="11" fill="#fff" stroke="#d94f35" stroke-width="3.5"/>
+            <text x="55" y="34" fill="#17372d">L2</text>
+            <rect x="125" y="23" width="40" height="22" rx="11" fill="#fff" stroke="#1f6e8c" stroke-width="3.5"/>
+            <text x="145" y="34" fill="#17372d">R2</text>
+          </svg>
+          <small>Borders #d94f35 / #1f6e8c · Text #17372d on #ffffff</small>
+        </figure>
+        <figure class="proto-item">
+          <h4>E. High-vis gold / royal</h4>
+          <svg viewBox="0 0 200 68" style="background:#4d895f" role="img" aria-label="Gold with black text and royal blue with white text">
+            <rect x="35" y="23" width="40" height="22" rx="11" fill="#f5c518" stroke="#111" stroke-width="2"/>
+            <text x="55" y="34" fill="#111">L2</text>
+            <rect x="125" y="23" width="40" height="22" rx="11" fill="#1d4ed8" stroke="#fff" stroke-width="2.5"/>
+            <text x="145" y="34" fill="#fff">R2</text>
+          </svg>
+          <small>Attack #f5c518 (#111) / Defence #1d4ed8 (#fff)</small>
+        </figure>
+        <figure class="proto-item">
+          <h4>F. Charcoal / white (colour-blind safe)</h4>
+          <svg viewBox="0 0 200 68" style="background:#4d895f" role="img" aria-label="Charcoal and white high contrast markers">
+            <rect x="35" y="23" width="40" height="22" rx="11" fill="#1e293b" stroke="#fff" stroke-width="2.5"/>
+            <text x="55" y="34" fill="#fff">L2</text>
+            <rect x="125" y="23" width="40" height="22" rx="11" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/>
+            <text x="145" y="34" fill="#0f172a">R2</text>
+          </svg>
+          <small>Attack #1e293b (#fff) / Defence #f8fafc (#0f172a)</small>
+        </figure>
+      </div>
+
+      <h3 class="group-title">Turf / grass colouring (with current players, white line &amp; gold pass)</h3>
+      <div class="proto-grid">
+        <figure class="proto-item">
+          <h4>1. Current grass</h4>
+          <svg viewBox="0 0 200 68" style="background:#4d895f" role="img" aria-label="Current grass color">
+            <rect x="0" y="0" width="200" height="10" fill="#3f7651"/>
+            <path d="M0 10 H200" stroke="#f5f2df" stroke-width="2"/>
+            <path d="M75 39 H125" stroke="#f2d16d" stroke-width="3" stroke-dasharray="6 4"/>
+            <rect x="28" y="28" width="40" height="22" rx="11" fill="#f07d62" stroke="#fff" stroke-width="2.5"/>
+            <text x="48" y="39" fill="#17372d">L2</text>
+            <rect x="132" y="28" width="40" height="22" rx="11" fill="#65c0c5" stroke="#fff" stroke-width="2.5"/>
+            <text x="152" y="39" fill="#17372d">R2</text>
+          </svg>
+          <small>Field #4d895f · In-goal #3f7651</small>
+        </figure>
+        <figure class="proto-item">
+          <h4>2. Deeper pine</h4>
+          <svg viewBox="0 0 200 68" style="background:#2f6b47" role="img" aria-label="Deeper pine turf color">
+            <rect x="0" y="0" width="200" height="10" fill="#245437"/>
+            <path d="M0 10 H200" stroke="#f5f2df" stroke-width="2"/>
+            <path d="M75 39 H125" stroke="#f2d16d" stroke-width="3" stroke-dasharray="6 4"/>
+            <rect x="28" y="28" width="40" height="22" rx="11" fill="#f07d62" stroke="#fff" stroke-width="2.5"/>
+            <text x="48" y="39" fill="#17372d">L2</text>
+            <rect x="132" y="28" width="40" height="22" rx="11" fill="#65c0c5" stroke="#fff" stroke-width="2.5"/>
+            <text x="152" y="39" fill="#17372d">R2</text>
+          </svg>
+          <small>Field #2f6b47 · In-goal #245437</small>
+        </figure>
+        <figure class="proto-item">
+          <h4>3. Muted sage</h4>
+          <svg viewBox="0 0 200 68" style="background:#5d8267" role="img" aria-label="Muted sage turf color">
+            <rect x="0" y="0" width="200" height="10" fill="#4a6b53"/>
+            <path d="M0 10 H200" stroke="#f5f2df" stroke-width="2"/>
+            <path d="M75 39 H125" stroke="#f2d16d" stroke-width="3" stroke-dasharray="6 4"/>
+            <rect x="28" y="28" width="40" height="22" rx="11" fill="#f07d62" stroke="#fff" stroke-width="2.5"/>
+            <text x="48" y="39" fill="#17372d">L2</text>
+            <rect x="132" y="28" width="40" height="22" rx="11" fill="#65c0c5" stroke="#fff" stroke-width="2.5"/>
+            <text x="152" y="39" fill="#17372d">R2</text>
+          </svg>
+          <small>Field #5d8267 · In-goal #4a6b53</small>
+        </figure>
+        <figure class="proto-item">
+          <h4>4. Classic dark turf</h4>
+          <svg viewBox="0 0 200 68" style="background:#1f5c3a" role="img" aria-label="Classic dark turf color">
+            <rect x="0" y="0" width="200" height="10" fill="#17472c"/>
+            <path d="M0 10 H200" stroke="#f5f2df" stroke-width="2"/>
+            <path d="M75 39 H125" stroke="#f2d16d" stroke-width="3" stroke-dasharray="6 4"/>
+            <rect x="28" y="28" width="40" height="22" rx="11" fill="#f07d62" stroke="#fff" stroke-width="2.5"/>
+            <text x="48" y="39" fill="#17372d">L2</text>
+            <rect x="132" y="28" width="40" height="22" rx="11" fill="#65c0c5" stroke="#fff" stroke-width="2.5"/>
+            <text x="152" y="39" fill="#17372d">R2</text>
+          </svg>
+          <small>Field #1f5c3a · In-goal #17472c</small>
+        </figure>
+        <figure class="proto-item">
+          <h4>5. Warm olive turf</h4>
+          <svg viewBox="0 0 200 68" style="background:#5b7c42" role="img" aria-label="Warm olive turf color">
+            <rect x="0" y="0" width="200" height="10" fill="#486333"/>
+            <path d="M0 10 H200" stroke="#f5f2df" stroke-width="2"/>
+            <path d="M75 39 H125" stroke="#f2d16d" stroke-width="3" stroke-dasharray="6 4"/>
+            <rect x="28" y="28" width="40" height="22" rx="11" fill="#f07d62" stroke="#fff" stroke-width="2.5"/>
+            <text x="48" y="39" fill="#17372d">L2</text>
+            <rect x="132" y="28" width="40" height="22" rx="11" fill="#65c0c5" stroke="#fff" stroke-width="2.5"/>
+            <text x="152" y="39" fill="#17372d">R2</text>
+          </svg>
+          <small>Field #5b7c42 · In-goal #486333</small>
+        </figure>
+        <figure class="proto-item">
+          <h4>6. Slate green</h4>
+          <svg viewBox="0 0 200 68" style="background:#3b6960" role="img" aria-label="Slate green turf color">
+            <rect x="0" y="0" width="200" height="10" fill="#2e544c"/>
+            <path d="M0 10 H200" stroke="#f5f2df" stroke-width="2"/>
+            <path d="M75 39 H125" stroke="#f2d16d" stroke-width="3" stroke-dasharray="6 4"/>
+            <rect x="28" y="28" width="40" height="22" rx="11" fill="#f07d62" stroke="#fff" stroke-width="2.5"/>
+            <text x="48" y="39" fill="#17372d">L2</text>
+            <rect x="132" y="28" width="40" height="22" rx="11" fill="#65c0c5" stroke="#fff" stroke-width="2.5"/>
+            <text x="152" y="39" fill="#17372d">R2</text>
+          </svg>
+          <small>Field #3b6960 · In-goal #2e544c</small>
+        </figure>
+      </div>
+    </section>
   </main>
 
   <script>
