@@ -40,6 +40,9 @@
     }
     .controls select { max-width: 140px; }
     .controls select:disabled { opacity: .45; cursor: not-allowed; }
+    .step-picker { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; }
+    .step-picker label { display: inline; margin: 0; font-size: 12px; }
+    .step-picker select { max-width: 105px; }
     .restore-group {
       display: inline-flex;
       align-items: center;
@@ -71,13 +74,13 @@
     .player.defender rect, .player.defender circle { fill: var(--blue); }
     .player.ball circle { fill: var(--gold); stroke: #594c28; }
     .player.ball text { font-size: 8px; }
-    .route { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .route { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .route.attacker { stroke: var(--coral); }
     .route.defender { stroke: var(--blue); }
-    .route.pass { stroke: var(--gold); stroke-dasharray: 7 5; }
-    .route.carry-halo { stroke: var(--gold); stroke-width: 7; stroke-opacity: .9; }
-    .step-badge circle { fill: #fbfcf9; stroke: var(--ink); stroke-width: 1.5; }
-    .step-badge text { fill: var(--ink); font: 800 9px "Avenir Next", Avenir, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+    .route.pass { stroke: var(--gold); stroke-dasharray: 5 4; }
+    .route.carry-halo { stroke: var(--gold); stroke-width: 5; stroke-opacity: .75; }
+    .step-badge circle { fill: #fbfcf9; stroke: var(--ink); stroke-width: 1; }
+    .step-badge text { fill: var(--ink); font: 800 7px "Avenir Next", Avenir, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
     .endpoint { cursor: grab; outline: none; }
     .endpoint:active { cursor: grabbing; }
     .endpoint circle { stroke: white; stroke-width: 2; }
@@ -87,10 +90,33 @@
     .endpoint.final:hover rect, .endpoint.final:focus rect, .endpoint:focus circle { stroke: var(--ink); stroke-width: 3; }
     .key { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; color: var(--muted); font-size: 11px; }
     .key span { display: inline-flex; align-items: center; gap: 5px; }
+    .step-edit-panel { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 8px; padding: 8px; border: 1px solid #d8e1d5; border-radius: 6px; background: #f5f8f3; font-size: 12px; }
+    .step-edit-panel[hidden] { display: none; }
+    .step-edit-panel label { margin: 0; }
+    .step-edit-panel select { max-width: 150px; padding: 4px 7px; border: 1px solid #c9d5ca; border-radius: 5px; background: #fbfcf9; color: var(--ink); font: 12px "Avenir Next", Avenir, sans-serif; }
+    .step-pass-controls { display: flex; flex-wrap: wrap; gap: 7px; }
+    .step-edit-panel select:disabled { opacity: .6; }
+    .step-edit-hint { color: var(--muted); }
+    .structure-diagram { margin: 12px 0 0; padding: 11px; border: 1px solid #d8e1d5; border-radius: 7px; background: #fbfcf9; }
+    .structure-diagram figcaption { margin-bottom: 9px; font-size: 13px; font-weight: 700; }
+    .structure-root { width: max-content; margin: 0 auto; padding: 5px 14px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+    .structure-relation { padding: 5px; color: var(--muted); font-size: 10px; text-align: center; }
+    .structure-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: center; }
+    .structure-node, .structure-step { min-width: 0; padding: 8px; border: 1px solid #b9cbbd; border-radius: 6px; background: #fff; text-align: center; }
+    .structure-node strong, .structure-step strong { display: block; margin-bottom: 3px; font-size: 11px; }
+    .structure-node span, .structure-step span, .structure-step small { display: block; color: var(--muted); font-size: 10px; line-height: 1.35; }
+    .structure-node.step { border-color: #93b8ba; background: #f3f9f8; }
+    .structure-steps { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+    .structure-step { flex: 1 1 110px; }
+    .structure-step small { margin-top: 3px; color: var(--ink); font-weight: 700; }
+    .structure-next { color: var(--muted); font-size: 10px; }
+    .structure-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 9px; }
+    .structure-note { padding: 7px; border: 1px dashed #b9cbbd; border-radius: 5px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+    .structure-note strong { color: var(--ink); }
     .swatch { width: 9px; height: 9px; border-radius: 50%; background: var(--coral); }
     .swatch.def { background: var(--blue); }
     .swatch.ball { background: var(--gold); }
-    .swatch.pass { width: 14px; height: 0; border-radius: 0; background: none; border-top: 3px dashed var(--gold); }
+    .swatch.pass { width: 14px; height: 0; border-radius: 0; background: none; border-top: 2px dashed var(--gold); }
     .swatch.carry { width: 14px; height: 6px; border-radius: 3px; background: var(--coral); border: 2px solid var(--gold); }
     label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 700; }
     .dsl-guide { margin-bottom: 10px; padding: 10px; border: 1px solid #d8e1d5; border-radius: 7px; background: #f5f8f3; color: var(--muted); font-size: 11px; line-height: 1.4; }
@@ -129,6 +155,8 @@
     @media (max-width: 760px) {
       .workspace { grid-template-columns: 1fr; }
       textarea { min-height: 360px; }
+      .structure-pair { grid-template-columns: 1fr; }
+      .structure-notes { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -140,13 +168,20 @@
           <h2>Field</h2>
           <div class="controls" aria-label="Field controls">
             <span class="step-readout" id="step-readout" aria-live="polite"></span>
-            <button type="button" id="setup-toggle" aria-pressed="false">Setup</button>
-            <button type="button" id="save-formation" title="Save current Formation under its DSL name">Save</button>
-            <span class="restore-group" role="group" aria-label="Restore saved formation">
-              <select id="saved-formation-select" aria-label="Saved formations" disabled>
+            <span class="step-picker" role="group" aria-label="Select Step routes">
+              <label for="step-select">Routes</label>
+              <select id="step-select" aria-label="Show all or edit one Step" disabled>
+                <option value="all">All Steps</option>
+              </select>
+            </span>
+            <button type="button" id="record-step" title="Record player movements as a new STEP">Record Step</button>
+            <button type="button" id="cancel-record" hidden>Cancel</button>
+            <button type="button" id="save-playbook" title="Save the current Playbook">Save</button>
+            <span class="restore-group" role="group" aria-label="Restore saved Playbook">
+              <select id="saved-playbook-select" aria-label="Saved Playbooks" disabled>
                 <option value="">No saved</option>
               </select>
-              <button type="button" id="restore-formation" title="Reset to selected saved Formation" disabled>Restore</button>
+              <button type="button" id="restore-playbook" title="Restore the selected Playbook" disabled>Restore</button>
             </span>
             <span class="control-divider" aria-hidden="true"></span>
             <button type="button" class="primary" id="play-toggle">Play</button>
@@ -155,13 +190,13 @@
         </div>
         <svg class="pitch" id="pitch" viewBox="-12 0 724 840" role="group" aria-label="Vertical touch rugby field">
           <defs>
-            <marker id="arrow-attacker" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="strokeWidth">
+            <marker id="arrow-attacker" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto" markerUnits="strokeWidth">
               <path d="M0 0 L8 4 L0 8 Z" fill="var(--coral)"/>
             </marker>
-            <marker id="arrow-defender" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="strokeWidth">
+            <marker id="arrow-defender" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto" markerUnits="strokeWidth">
               <path d="M0 0 L8 4 L0 8 Z" fill="var(--blue)"/>
             </marker>
-            <marker id="arrow-ball" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="strokeWidth">
+            <marker id="arrow-ball" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto" markerUnits="strokeWidth">
               <path d="M0 0 L8 4 L0 8 Z" fill="var(--gold)"/>
             </marker>
           </defs>
@@ -194,26 +229,85 @@
           <span><i class="swatch pass"></i>Pass</span>
           <span><i class="swatch ball"></i>Ball</span>
         </div>
+        <div class="step-edit-panel" id="step-edit-panel" hidden>
+          <div id="step-pass-controls"></div>
+          <label for="step-event">Event</label>
+          <select id="step-event" aria-label="Event after this Step">
+            <option value="TOUCH">Touch</option>
+            <option value="TRY">Try</option>
+            <option value="TURNOVER">Turnover</option>
+          </select>
+          <label for="step-event-holder">Next holder</label>
+          <select id="step-event-holder" aria-label="Ball holder after this Event"></select>
+          <span class="step-edit-hint">Drag a RUN endpoint to edit its destination.</span>
+        </div>
+        <div class="step-edit-panel" id="recording-event-panel" hidden>
+          <label for="recording-event">Event at end of this Step</label>
+          <select id="recording-event" aria-label="Event at end of the recorded Step">
+            <option value="TOUCH">Touch</option>
+            <option value="TRY">Try</option>
+            <option value="TURNOVER">Turnover</option>
+          </select>
+          <label for="recording-event-holder">Next holder</label>
+          <select id="recording-event-holder" aria-label="Ball holder after the recorded Event"></select>
+        </div>
+        <figure class="structure-diagram">
+          <figcaption>Playbook structure</figcaption>
+          <div class="structure-root">PLAYBOOK</div>
+          <div class="structure-relation">contains one starting Formation and zero or more numbered Steps</div>
+          <div class="structure-pair">
+            <div class="structure-node">
+              <strong>FORMATION</strong>
+              <span>Starting positions, ball holder, possession, and touch count</span>
+            </div>
+            <div class="structure-node step">
+              <strong>STEP 1, STEP 2, ...</strong>
+              <span>Numbered actions from one event to the next</span>
+            </div>
+          </div>
+          <div class="structure-relation">Each Step ends with an Event</div>
+          <div class="structure-steps">
+            <div class="structure-step">
+              <strong>STEP 1</strong>
+              <span>RUNs first; PASSes in order</span>
+              <small>RUN · PASS · EVENT</small>
+            </div>
+            <span class="structure-next">then</span>
+            <div class="structure-step">
+              <strong>STEP 2</strong>
+              <span>RUNs first; PASSes in order</span>
+              <small>RUN · PASS · EVENT</small>
+            </div>
+            <span class="structure-next">...</span>
+          </div>
+          <div class="structure-notes">
+            <div class="structure-note"><strong>Events:</strong> Touch advances the count. The sixth Touch, a Try, or a Turnover changes possession.</div>
+            <div class="structure-note"><strong>Formation-only Playbook:</strong> save the starting positions without adding any Steps.</div>
+          </div>
+        </figure>
       </section>
       <section class="card" aria-label="Playbook DSL editor">
         <label for="dsl">Playbook DSL</label>
+        <textarea id="dsl" spellcheck="false" aria-describedby="dsl-guide status"></textarea>
+        <p class="status" id="status" role="status" aria-live="polite">Starting Playbook loaded.</p>
         <div class="dsl-guide" id="dsl-guide" aria-label="How the Playbook DSL works">
           <h3>Structure</h3>
-          <p>Start with <code>FORMATION name</code>, add all 12 roles once as <code>role x y</code>, then add <code>BALL role</code>.</p>
-          <p>You can add one <code>PATTERN name FROM formation</code>. The Formation name must match. Add one or more <code>STEP</code> blocks, then finish with <code>END</code>.</p>
+          <p>Start with <code>PLAYBOOK name</code> and <code>FORMATION name</code>. Add all 12 roles once as <code>role x y</code>.</p>
+          <p>Set <code>BALL role</code>, <code>POSSESSION A|D</code>, and <code>TOUCHES 0-5</code>. Add numbered <code>STEP</code> blocks, then finish with <code>END</code>. A Formation-only Playbook has no Steps.</p>
           <h3>Actions</h3>
           <ul>
             <li><code>A.L1 RUN 35 42</code> moves a role to X/Y coordinates.</li>
             <li><code>A.L2 PASS A.R2</code> passes the ball to another role.</li>
           </ul>
-          <p>Put one or more actions in each STEP. They happen together. A role can have only one action in a STEP.</p>
+          <p>RUN actions in a STEP happen together first. PASS actions happen after them, in the order written. Each passer must hold the ball. End each STEP with <code>EVENT TOUCH role</code>, <code>EVENT TRY role</code>, or <code>EVENT TURNOVER role</code>.</p>
+          <p>Select one STEP in the field controls to focus it. Drag RUN endpoints or change its PASS receiver and Event. The DSL updates after each edit.</p>
           <h3>Roles and limits</h3>
           <p>Attack: <code>A.L1</code> to <code>A.L3</code> and <code>A.R1</code> to <code>A.R3</code>. Defence uses the same names with <code>D.</code>.</p>
-          <p>X runs across the field; Y runs along it. Coordinates range from 0 to 100. Decimals are allowed. Each STEP can have at most one PASS. The passer must hold the ball and cannot pass to themself.</p>
-          <p>This editor supports one Formation and one optional Pattern. It does not support Combinations.</p>
+          <p>X runs across the field; Y runs along it. Coordinates range from 0 to 100. Decimals are allowed. PASS actions must stay with the team in possession. A STEP can contain several passes before its Event.</p>
+          <p>A TOUCH keeps possession until the sixth touch. A TRY or TURNOVER changes possession. The Event role sets the next ball holder and must match the resulting possession.</p>
+          <h3>Recording</h3>
+          <p>Record Step adds a final numbered STEP here. Edit it or move players and the ball. Save Step to keep it, or Cancel to discard it.</p>
         </div>
-        <textarea id="dsl" spellcheck="false" aria-describedby="dsl-guide status"></textarea>
-        <p class="status" id="status" role="status" aria-live="polite">Starting Playbook loaded.</p>
       </section>
     </div>
     <section class="card prototypes" aria-label="Colour and turf prototypes">
@@ -371,7 +465,8 @@
   <script>
     const roleNames = ["A.L1", "A.L2", "A.L3", "A.R3", "A.R2", "A.R1", "D.L1", "D.L2", "D.L3", "D.R3", "D.R2", "D.R1"];
     const roleTeams = Object.fromEntries(roleNames.map(role => [role, role.startsWith("A.") ? "attacker" : "defender"]));
-    const defaultDsl = `FORMATION Default
+    const defaultDsl = `PLAYBOOK 40s box flat d
+FORMATION 40s box flat d
 A.L1 10 75
 A.L2 25 72
 A.L3 40 75
@@ -385,15 +480,18 @@ D.R3 55 31
 D.R2 70 28
 D.R1 85 31
 BALL A.L2
-PATTERN Sweep FROM Default
-STEP
+POSSESSION A
+TOUCHES 0
+STEP 1
 A.L1 RUN 12 56
 A.L2 PASS A.R2
 A.L3 RUN 44 55
 A.R3 RUN 58 54
-STEP
+EVENT TOUCH A.R2
+STEP 2
 A.R2 RUN 48 38
 A.R3 RUN 62 43
+EVENT TOUCH A.R2
 END`;
     const svg = document.querySelector("#pitch");
     const playersLayer = document.querySelector("#players");
@@ -403,11 +501,20 @@ END`;
     const status = document.querySelector("#status");
     const playToggle = document.querySelector("#play-toggle");
     const resetButton = document.querySelector("#reset-view");
-    const setupToggle = document.querySelector("#setup-toggle");
-    const saveFormationButton = document.querySelector("#save-formation");
-    const savedFormationSelect = document.querySelector("#saved-formation-select");
-    const restoreFormationButton = document.querySelector("#restore-formation");
+    const recordStepButton = document.querySelector("#record-step");
+    const cancelRecordButton = document.querySelector("#cancel-record");
+    const savePlaybookButton = document.querySelector("#save-playbook");
+    const savedPlaybookSelect = document.querySelector("#saved-playbook-select");
+    const restorePlaybookButton = document.querySelector("#restore-playbook");
     const stepReadout = document.querySelector("#step-readout");
+    const stepSelect = document.querySelector("#step-select");
+    const stepEditPanel = document.querySelector("#step-edit-panel");
+    const recordingEventPanel = document.querySelector("#recording-event-panel");
+    const stepPassControls = document.querySelector("#step-pass-controls");
+    const stepEventSelect = document.querySelector("#step-event");
+    const stepEventHolderSelect = document.querySelector("#step-event-holder");
+    const recordingEventSelect = document.querySelector("#recording-event");
+    const recordingEventHolderSelect = document.querySelector("#recording-event-holder");
     const pitchWidthScale = 1.4;
     const xOrigin = 18;
     const yOrigin = 18;
@@ -415,16 +522,47 @@ END`;
     const yScale = 8.04;
     const stepDuration = 1100;
     const stepPause = 200;
+    const savedPlaybooksKey = "touchiq.savedPlaybooks";
     const savedFormationsKey = "touchiq.savedFormations";
     let playbook;
     let dragging = null;
     let playback = null;
-    let manualMode = false;
-    let savedFormations = {};
+    let recordingDraft = null;
+    let selectedStepIndex = null;
+    let savedPlaybooks = {};
     try {
-      const raw = localStorage.getItem(savedFormationsKey);
-      if (raw) savedFormations = JSON.parse(raw) || {};
-    } catch {}
+      const raw = localStorage.getItem(savedPlaybooksKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) ||
+            Object.values(parsed).some(value => typeof value !== "string")) {
+          throw new Error("Saved Playbooks data has an invalid format.");
+        }
+        savedPlaybooks = parsed;
+      }
+      else {
+        const legacyRaw = localStorage.getItem(savedFormationsKey);
+        if (legacyRaw) {
+          const legacyFormations = JSON.parse(legacyRaw) || {};
+          for (const [name, formation] of Object.entries(legacyFormations)) {
+            savedPlaybooks[name] = serializeDsl({
+              name,
+              formation: {
+                ...formation,
+                possession: formation.holder.startsWith("A.") ? "A" : "D",
+                touches: 0
+              },
+              steps: []
+            });
+          }
+          if (Object.keys(savedPlaybooks).length) {
+            localStorage.setItem(savedPlaybooksKey, JSON.stringify(savedPlaybooks));
+          }
+        }
+      }
+    } catch (error) {
+      status.textContent = `Saved Playbooks could not be loaded: ${error.message}`;
+    }
 
     function parseDsl(source) {
       const lines = source.split(/\r?\n/).map((text, index) => ({ text: text.trim(), number: index + 1 })).filter(line => line.text);
@@ -437,12 +575,12 @@ END`;
         return { line, match };
       };
       const namePattern = "\\S(?:.*\\S)?";
+      const { match: playbookHeader } = take(new RegExp(`^PLAYBOOK (${namePattern})$`), "Expected PLAYBOOK <name>.");
       const { match: formationHeader } = take(new RegExp(`^FORMATION (${namePattern})$`), "Expected FORMATION <name>.");
       const positions = {};
       for (let count = 0; count < roleNames.length; count++) {
         const { line, match } = take(/^([AD]\.[LR][123])\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)$/, "Expected a Role and its X and Y coordinates.");
         const [, role, xText, yText] = match;
-        if (!roleNames.includes(role)) fail(line, `Unknown Role ${role}.`);
         if (positions[role]) fail(line, `Duplicate position for ${role}.`);
         const x = Number(xText);
         const y = Number(yText);
@@ -453,70 +591,86 @@ END`;
         if (!positions[role]) fail(lines[index - 1], `Missing position for ${role}.`);
       }
       const { line: ballLine, match: ballMatch } = take(/^BALL ([AD]\.[LR][123])$/, "Expected BALL <role>.");
-      if (!roleNames.includes(ballMatch[1])) fail(ballLine, `Unknown ball-holder Role ${ballMatch[1]}.`);
-      if (index === lines.length) {
-        return {
-          formation: { name: formationHeader[1], positions, holder: ballMatch[1] },
-          pattern: null
-        };
-      }
-      const { match: patternHeader } = take(new RegExp(`^PATTERN (${namePattern}) FROM (${namePattern})$`), "Expected PATTERN <name> FROM <formation>.");
-      if (patternHeader[2] !== formationHeader[1]) fail(lines[index - 1], `Unknown Formation ${patternHeader[2]}.`);
+      const { line: possessionLine, match: possessionMatch } = take(/^POSSESSION ([AD])$/, "Expected POSSESSION A or POSSESSION D.");
+      const { line: touchesLine, match: touchesMatch } = take(/^TOUCHES (\d)$/, "Expected TOUCHES 0 to 5.");
+      const holder = ballMatch[1];
+      const possession = possessionMatch[1];
+      const touches = Number(touchesMatch[1]);
+      if (teamForRole(holder) !== possession) fail(ballLine, "The ball holder must belong to the team in possession.");
+      if (touches > 5) fail(touchesLine, "Touches must be between 0 and 5.");
       const steps = [];
       while (lines[index]?.text !== "END") {
-        const { line: stepLine } = take(/^STEP$/, "Expected STEP or END.");
+        const { line: stepLine, match: stepMatch } = take(/^STEP (\d+)$/, "Expected STEP <number> or END.");
+        const stepIndex = steps.length;
+        if (Number(stepMatch[1]) !== stepIndex + 1) fail(stepLine, `Expected STEP ${stepIndex + 1}.`);
         const actions = [];
-        while (lines[index] && lines[index].text !== "STEP" && lines[index].text !== "END") {
+        while (lines[index] && !/^STEP \d+$/.test(lines[index].text) && !/^EVENT /.test(lines[index].text) && lines[index].text !== "END") {
           const line = lines[index++];
           const runMatch = line.text.match(/^([AD]\.[LR][123]) RUN (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)$/);
           const passMatch = line.text.match(/^([AD]\.[LR][123]) PASS ([AD]\.[LR][123])$/);
           if (!runMatch && !passMatch) fail(line, "Expected <role> RUN <x> <y> or <role> PASS <receiver>.");
           const role = runMatch ? runMatch[1] : passMatch[1];
-          if (!roleNames.includes(role)) fail(line, `Unknown Role ${role}.`);
-          if (actions.some(action => action.role === role)) fail(line, `${role} can have only one Action in a Step.`);
+          const actionType = runMatch ? "RUN" : "PASS";
+          if (actionType === "RUN" && actions.some(action => action.role === role && action.type === actionType)) {
+            fail(line, `${role} can have only one ${actionType} in a Step.`);
+          }
           if (runMatch) {
             const x = Number(runMatch[2]);
             const y = Number(runMatch[3]);
             if (x > 100 || y > 100) fail(line, "Coordinates must be between 0 and 100.");
             actions.push({ role, type: "RUN", x, y });
           } else {
-            const receiver = passMatch[2];
-            if (!roleNames.includes(receiver)) fail(line, `Unknown receiver Role ${receiver}.`);
-            actions.push({ role, type: "PASS", receiver });
+            actions.push({ role, type: "PASS", receiver: passMatch[2] });
           }
         }
-        if (!actions.length) fail(stepLine, "A Step must contain at least one Action.");
-        steps.push({ actions });
+        const { match: eventMatch } = take(/^EVENT (TOUCH|TRY|TURNOVER) ([AD]\.[LR][123])$/, "Expected EVENT TOUCH|TRY|TURNOVER <next ball-holder Role>.");
+        steps.push({ actions, event: { type: eventMatch[1], holder: eventMatch[2] } });
       }
-      if (!steps.length) fail(lines[index] || { number: lines.length + 1 }, "A Pattern must contain at least one STEP.");
       take(/^END$/, "Expected END.");
       if (index !== lines.length) fail(lines[index], "Unexpected content after END.");
       const value = {
-        formation: { name: formationHeader[1], positions, holder: ballMatch[1] },
-        pattern: { name: patternHeader[1], steps }
+        name: playbookHeader[1],
+        formation: { name: formationHeader[1], positions, holder, possession, touches },
+        steps
       };
-      analyzePattern(value);
+      analyzePlaybook(value);
       return value;
     }
 
-    function analyzePattern(value) {
+    function teamForRole(role) {
+      return role.startsWith("A.") ? "A" : "D";
+    }
+
+    function otherTeam(team) {
+      return team === "A" ? "D" : "A";
+    }
+
+    function eventOutcome(possession, touches, eventType) {
+      if (eventType === "TOUCH") {
+        touches += 1;
+        if (touches === 6) return { possession: otherTeam(possession), touches: 0 };
+        return { possession, touches };
+      }
+      return { possession: otherTeam(possession), touches: 0 };
+    }
+
+    function firstRoleForTeam(team) {
+      return roleNames.find(role => teamForRole(role) === team);
+    }
+
+    function analyzePlaybook(value) {
       let positions = Object.fromEntries(roleNames.map(role => [role, { ...value.formation.positions[role] }]));
       let holder = value.formation.holder;
+      let possession = value.formation.possession;
+      let touches = value.formation.touches;
       const routes = [];
       const frames = [];
-      if (!value.pattern) return { positions, holder, routes, frames };
-      value.pattern.steps.forEach((step, stepIndex) => {
+      value.steps.forEach((step, stepIndex) => {
         const starts = Object.fromEntries(roleNames.map(role => [role, { ...positions[role] }]));
         const nextPositions = Object.fromEntries(roleNames.map(role => [role, { ...positions[role] }]));
         const holderBefore = holder;
-        const passes = step.actions.filter(action => action.type === "PASS");
-        if (passes.length > 1) throw new Error(`Step ${stepIndex + 1}: only one PASS is allowed.`);
-        if (passes.length && passes[0].role !== holder) {
-          throw new Error(`Step ${stepIndex + 1}: ${holder} must hold the ball to PASS.`);
-        }
-        if (passes.length && passes[0].receiver === holder) {
-          throw new Error(`Step ${stepIndex + 1}: a Role cannot PASS to itself.`);
-        }
+        const possessionBefore = possession;
+        const touchesBefore = touches;
         step.actions.forEach((action, actionIndex) => {
           if (action.type !== "RUN") return;
           nextPositions[action.role] = { x: action.x, y: action.y };
@@ -530,28 +684,61 @@ END`;
             end: nextPositions[action.role]
           });
         });
-        let pass = null;
-        if (passes.length) {
-          pass = {
-            role: passes[0].role,
-            receiver: passes[0].receiver,
-            start: starts[passes[0].role],
-            end: nextPositions[passes[0].receiver]
+        const passes = [];
+        let actionHolder = holder;
+        step.actions.forEach((action, actionIndex) => {
+          if (action.type !== "PASS") return;
+          if (action.role !== actionHolder) {
+            throw new Error(`Step ${stepIndex + 1}: ${actionHolder} must hold the ball to PASS.`);
+          }
+          if (teamForRole(action.receiver) !== possession) {
+            throw new Error(`Step ${stepIndex + 1}: a PASS must stay with team ${possession}.`);
+          }
+          if (action.receiver === actionHolder) {
+            throw new Error(`Step ${stepIndex + 1}: a Role cannot PASS to themself.`);
+          }
+          const pass = {
+            role: action.role,
+            receiver: action.receiver,
+            start: nextPositions[action.role],
+            end: nextPositions[action.receiver]
           };
+          passes.push(pass);
           routes.push({
             type: "PASS",
             role: pass.role,
             receiver: pass.receiver,
             stepIndex,
+            actionIndex,
             start: pass.start,
             end: pass.end
           });
-          holder = pass.receiver;
+          actionHolder = action.receiver;
+        });
+        holder = actionHolder;
+        const { possession: nextPossession, touches: nextTouches } = eventOutcome(possession, touches, step.event.type);
+        if (teamForRole(step.event.holder) !== nextPossession) {
+          throw new Error(`Step ${stepIndex + 1}: the Event holder must belong to team ${nextPossession}.`);
         }
-        frames.push({ starts, ends: nextPositions, holderBefore, holderAfter: holder, pass });
+        frames.push({
+          starts,
+          ends: nextPositions,
+          holderBefore,
+          holderAfterActions: holder,
+          holderAfter: step.event.holder,
+          possessionBefore,
+          possessionAfter: nextPossession,
+          touchesBefore,
+          touchesAfter: nextTouches,
+          passes,
+          event: step.event
+        });
         positions = nextPositions;
+        holder = step.event.holder;
+        possession = nextPossession;
+        touches = nextTouches;
       });
-      return { positions, holder, routes, frames };
+      return { positions, holder, possession, touches, routes, frames };
     }
 
     function formatNumber(value) {
@@ -560,24 +747,120 @@ END`;
 
     function serializeDsl(value) {
       const positions = roleNames.map(role => `${role} ${formatNumber(value.formation.positions[role].x)} ${formatNumber(value.formation.positions[role].y)}`);
-      const header = [
+      const lines = [
+        `PLAYBOOK ${value.name}`,
         `FORMATION ${value.formation.name}`,
         ...positions,
-        `BALL ${value.formation.holder}`
+        `BALL ${value.formation.holder}`,
+        `POSSESSION ${value.formation.possession}`,
+        `TOUCHES ${value.formation.touches}`
       ];
-      if (!value.pattern) return header.join("\n");
-      const steps = value.pattern.steps.flatMap(step => [
-        "STEP",
-        ...step.actions.map(action => action.type === "RUN"
-          ? `${action.role} RUN ${formatNumber(action.x)} ${formatNumber(action.y)}`
-          : `${action.role} PASS ${action.receiver}`)
-      ]);
-      return [
-        ...header,
-        `PATTERN ${value.pattern.name} FROM ${value.formation.name}`,
-        ...steps,
-        "END"
-      ].join("\n");
+      for (const [index, step] of value.steps.entries()) {
+        lines.push(
+          `STEP ${index + 1}`,
+          ...step.actions.map(action => action.type === "RUN"
+            ? `${action.role} RUN ${formatNumber(action.x)} ${formatNumber(action.y)}`
+            : `${action.role} PASS ${action.receiver}`),
+          `EVENT ${step.event.type} ${step.event.holder}`
+        );
+      }
+      lines.push("END");
+      return lines.join("\n");
+    }
+
+    function createRecordedActions(startPositions, endPositions, startHolder, endHolder) {
+      const actions = [];
+      for (const role of roleNames) {
+        const start = startPositions[role];
+        const end = endPositions[role];
+        if (formatNumber(start.x) !== formatNumber(end.x) || formatNumber(start.y) !== formatNumber(end.y)) {
+          actions.push({
+            role,
+            type: "RUN",
+            x: Number(formatNumber(end.x)),
+            y: Number(formatNumber(end.y))
+          });
+        }
+      }
+      if (startHolder !== endHolder) actions.push({ role: startHolder, type: "PASS", receiver: endHolder });
+      return actions;
+    }
+
+    function serializeRecordingDsl() {
+      const actions = createRecordedActions(
+        recordingDraft.startPositions,
+        recordingDraft.positions,
+        recordingDraft.startHolder,
+        recordingDraft.holder
+      );
+      return serializeDsl({
+        name: playbook.name,
+        formation: playbook.formation,
+        steps: [...playbook.steps, {
+          actions,
+          event: { type: recordingDraft.eventType, holder: recordingDraft.eventHolder }
+        }]
+      });
+    }
+
+    function syncRecordingDsl() {
+      editor.value = serializeRecordingDsl();
+      editor.removeAttribute("aria-invalid");
+    }
+
+    function updateRecordingFromDsl(parsed) {
+      if (parsed.steps.length !== recordingDraft.baseStepCount + 1) {
+        throw new Error("Keep the in-progress STEP as the final STEP while recording.");
+      }
+      const draftStep = parsed.steps.at(-1);
+      const basePlaybook = { ...parsed, steps: parsed.steps.slice(0, -1) };
+      const start = analyzePlaybook(basePlaybook);
+      const positions = Object.fromEntries(roleNames.map(role => [role, { ...start.positions[role] }]));
+      let holder = start.holder;
+      for (const action of draftStep.actions) {
+        if (action.type === "RUN") positions[action.role] = { x: action.x, y: action.y };
+        else holder = action.receiver;
+      }
+      recordingDraft = {
+        ...recordingDraft,
+        startPositions: start.positions,
+        positions,
+        startHolder: start.holder,
+        holder,
+        possession: start.possession,
+        touches: start.touches,
+        eventType: draftStep.event.type,
+        eventHolder: draftStep.event.holder
+      };
+      playbook = basePlaybook;
+    }
+
+    function analyzeRecordedStep(value, draft) {
+      const actions = createRecordedActions(
+        draft.startPositions,
+        draft.positions,
+        draft.startHolder,
+        draft.holder
+      );
+      const analysis = analyzePlaybook({
+        name: value.name,
+        formation: {
+          name: value.formation.name,
+          positions: draft.startPositions,
+          holder: draft.startHolder,
+          possession: draft.possession,
+          touches: draft.touches
+        },
+        steps: [{
+          actions,
+          event: { type: draft.eventType, holder: draft.eventHolder }
+        }]
+      });
+      const stepIndex = value.steps.length;
+      return {
+        ...analysis,
+        routes: analysis.routes.map(route => ({ ...route, stepIndex, recording: true }))
+      };
     }
 
     function fieldPoint(position) {
@@ -605,9 +888,19 @@ END`;
       render();
     }
 
+    function moveRecordedRole(role, x, y) {
+      stopPlayback(false);
+      recordingDraft.positions[role] = {
+        x: Math.max(0, Math.min(100, x)),
+        y: Math.max(0, Math.min(100, y))
+      };
+      syncRecordingDsl();
+      render();
+    }
+
     function moveRun(stepIndex, actionIndex, x, y) {
       stopPlayback(false);
-      const action = playbook.pattern.steps[stepIndex].actions[actionIndex];
+      const action = playbook.steps[stepIndex].actions[actionIndex];
       action.x = Math.max(0, Math.min(100, x));
       action.y = Math.max(0, Math.min(100, y));
       editor.value = serializeDsl(playbook);
@@ -615,15 +908,43 @@ END`;
       render();
     }
 
+    function updateStepPass(value, stepIndex, actionIndex, receiver) {
+      const nextPlaybook = JSON.parse(JSON.stringify(value));
+      const step = nextPlaybook.steps[stepIndex];
+      if (!step) throw new Error("Select a valid Step before editing its PASS.");
+      if (actionIndex < 0) {
+        if (receiver) {
+          const frame = analyzePlaybook(value).frames[stepIndex];
+          const holder = actionIndex === -2 ? frame.holderAfterActions : frame.holderBefore;
+          step.actions.push({ role: holder, type: "PASS", receiver });
+        }
+      } else if (receiver) {
+        step.actions[actionIndex].receiver = receiver;
+      } else {
+        step.actions.splice(actionIndex, 1);
+      }
+      return parseDsl(serializeDsl(nextPlaybook));
+    }
+
+    function updateStepEvent(value, stepIndex, eventType, eventHolder) {
+      const nextPlaybook = JSON.parse(JSON.stringify(value));
+      const step = nextPlaybook.steps[stepIndex];
+      if (!step) throw new Error("Select a valid Step before editing its Event.");
+      step.event = { type: eventType, holder: eventHolder };
+      return parseDsl(serializeDsl(nextPlaybook));
+    }
+
     function lerp(a, b, t) {
       return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
     }
 
-    function nearestRole(position) {
-      let best = roleNames[0];
+    function nearestRole(position, team = null) {
+      let best = team ? firstRoleForTeam(team) : roleNames[0];
       let bestDistance = Infinity;
+      const positions = recordingDraft?.positions || playbook.formation.positions;
       for (const role of roleNames) {
-        const candidate = playbook.formation.positions[role];
+        if (team && teamForRole(role) !== team) continue;
+        const candidate = positions[role];
         const distance = Math.hypot((candidate.x - position.x) * pitchWidthScale, candidate.y - position.y);
         if (distance < bestDistance) {
           bestDistance = distance;
@@ -635,25 +956,69 @@ END`;
 
     function setFormationHolder(role) {
       stopPlayback(false);
-      playbook.formation.holder = role;
-      editor.value = serializeDsl(playbook);
-      editor.removeAttribute("aria-invalid");
-      render();
+      const nextPlaybook = JSON.parse(JSON.stringify(playbook));
+      nextPlaybook.formation.holder = role;
+      const possession = teamForRole(role);
+      if (possession !== nextPlaybook.formation.possession) nextPlaybook.formation.touches = 0;
+      nextPlaybook.formation.possession = possession;
+      try {
+        playbook = parseDsl(serializeDsl(nextPlaybook));
+        editor.value = serializeDsl(playbook);
+        editor.removeAttribute("aria-invalid");
+        render();
+        return true;
+      } catch (error) {
+        status.textContent = `Ball holder could not be changed: ${error.message}`;
+        render();
+        return false;
+      }
     }
 
-    function renderPlayers(positions, ballPosition, ballLabel, draggableBall = false) {
+    function renderPlayers(positions, ballPosition, ballLabel, draggableBall = false, playerDragMode = null) {
       playersLayer.replaceChildren();
       for (const role of roleNames) {
         const player = element("g", {
           class: `player ${roleTeams[role]}`,
-          role: "img",
-          "aria-label": role
+          role: playerDragMode ? "button" : "img",
+          tabindex: playerDragMode ? "0" : "-1",
+          "aria-label": playerDragMode ? `${role} position; drag or use arrow keys` : role
         });
         setGroupPosition(player, fieldPoint(positions[role]));
         const shape = element("rect", { x: -20, y: -11, width: 40, height: 22, rx: 11 });
         const label = element("text");
         label.textContent = role.split(".")[1];
         player.append(shape, label);
+        if (playerDragMode) {
+          player.addEventListener("pointerdown", event => {
+            if (event.button !== 0) return;
+            if (editor.getAttribute("aria-invalid") === "true") {
+              status.textContent = "Fix the DSL error before editing the field.";
+              return;
+            }
+            dragging = {
+              [playerDragMode]: true,
+              role,
+              pointerId: event.pointerId
+            };
+            svg.setPointerCapture(event.pointerId);
+            event.preventDefault();
+          });
+          player.addEventListener("keydown", event => {
+            const delta = {
+              ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+              ArrowUp: [0, -1], ArrowDown: [0, 1]
+            }[event.key];
+            if (!delta) return;
+            event.preventDefault();
+            if (playerDragMode === "recording") {
+              const current = recordingDraft.positions[role];
+              moveRecordedRole(role, current.x + delta[0], current.y + delta[1]);
+            } else {
+              const current = playbook.formation.positions[role];
+              moveFormationRole(role, current.x + delta[0], current.y + delta[1]);
+            }
+          });
+        }
         playersLayer.append(player);
       }
       const ball = element("g", {
@@ -665,6 +1030,10 @@ END`;
         ball.setAttribute("tabindex", "0");
         ball.addEventListener("pointerdown", event => {
           if (event.button !== 0) return;
+          if (editor.getAttribute("aria-invalid") === "true") {
+            status.textContent = "Fix the DSL error before editing the field.";
+            return;
+          }
           dragging = { ball: true, pointerId: event.pointerId };
           svg.setPointerCapture(event.pointerId);
           event.preventDefault();
@@ -680,7 +1049,7 @@ END`;
     }
 
     function renderFrame(elapsed) {
-      const analysis = analyzePattern(playbook);
+      const analysis = analyzePlaybook(playbook);
       const frames = analysis.frames;
       const slot = stepDuration + stepPause;
       const totalDuration = frames.length * stepDuration + Math.max(0, frames.length - 1) * stepPause;
@@ -688,18 +1057,32 @@ END`;
       const stepIndex = Math.min(frames.length - 1, Math.floor(clamped / slot));
       const frame = frames[stepIndex];
       const local = Math.min(stepDuration, clamped - stepIndex * slot);
+      const hasRuns = playbook.steps[stepIndex].actions.some(action => action.type === "RUN");
+      const movementDuration = frame.passes.length && hasRuns ? stepDuration / 2 : frame.passes.length ? 0 : stepDuration;
+      const movementT = movementDuration ? Math.min(1, local / movementDuration) : 1;
       const t = stepDuration ? local / stepDuration : 1;
-      const positions = Object.fromEntries(roleNames.map(role => [role, lerp(frame.starts[role], frame.ends[role], t)]));
+      const positions = Object.fromEntries(roleNames.map(role => [role, lerp(frame.starts[role], frame.ends[role], movementT)]));
       let ballPosition = positions[frame.holderBefore];
       let ballLabel = `Ball held by ${frame.holderBefore}`;
-      if (frame.pass) {
-        ballPosition = lerp(frame.pass.start, frame.pass.end, t);
-        ballLabel = t < 1
-          ? `Ball passing from ${frame.pass.role} to ${frame.pass.receiver}`
-          : `Ball held by ${frame.pass.receiver}`;
+      if (frame.passes.length) {
+        if (local >= movementDuration) {
+          const passDuration = (stepDuration - movementDuration) / frame.passes.length;
+          const passElapsed = local - movementDuration;
+          const passIndex = Math.min(frame.passes.length - 1, Math.floor(passElapsed / passDuration));
+          const passT = Math.min(1, Math.max(0, (passElapsed - passIndex * passDuration) / passDuration));
+          const pass = frame.passes[passIndex];
+          ballPosition = lerp(pass.start, pass.end, passT);
+          ballLabel = `Ball passing from ${pass.role} to ${pass.receiver}`;
+        }
+      }
+      if (t >= 1) {
+        ballPosition = positions[frame.holderAfter];
+        ballLabel = `Ball held by ${frame.holderAfter}`;
       }
       renderPlayers(positions, ballPosition, ballLabel);
-      stepReadout.textContent = `Step ${stepIndex + 1} / ${frames.length}`;
+      const possession = t >= 1 ? frame.possessionAfter : frame.possessionBefore;
+      const touches = t >= 1 ? frame.touchesAfter : frame.touchesBefore;
+      stepReadout.textContent = `Step ${stepIndex + 1} / ${frames.length}${t >= 1 ? ` · EVENT ${frame.event.type}` : ""} · Team ${possession} · Touches ${touches}/6`;
       return clamped >= totalDuration;
     }
 
@@ -718,6 +1101,7 @@ END`;
       if (done) {
         playback = null;
         playToggle.textContent = "Replay";
+        stepSelect.disabled = editor.getAttribute("aria-invalid") === "true";
         return;
       }
       playback.raf = requestAnimationFrame(tick);
@@ -733,7 +1117,9 @@ END`;
       }
       const elapsed = playback ? playback.elapsed : 0;
       playback = { running: true, elapsed, startedAt: performance.now(), raf: null };
+      selectedStepIndex = null;
       playToggle.textContent = "Pause";
+      render();
       renderFrame(elapsed);
       playback.raf = requestAnimationFrame(tick);
     }
@@ -751,33 +1137,148 @@ END`;
       const point = { x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t };
       const badge = element("g", { class: "step-badge", "aria-hidden": "true" });
       setGroupPosition(badge, point);
-      badge.append(element("circle", { r: 8 }));
+      badge.append(element("circle", { r: 6 }));
       const label = element("text");
       label.textContent = String(stepIndex + 1);
       badge.append(label);
       layer.append(badge);
     }
 
+    function fillEventHolderSelect(select, eventType, possession, touches, selectedHolder) {
+      const next = eventOutcome(possession, touches, eventType);
+      const options = roleNames.filter(role => teamForRole(role) === next.possession).map(role => {
+        const option = document.createElement("option");
+        option.value = role;
+        option.textContent = role;
+        return option;
+      });
+      select.replaceChildren(...options);
+      select.value = options.some(option => option.value === selectedHolder)
+        ? selectedHolder
+        : options[0]?.value || "";
+    }
+
+    function addPassEditor(holder, receiver, actionIndex, possession) {
+      const label = document.createElement("label");
+      label.textContent = `PASS from ${holder} to `;
+      const select = document.createElement("select");
+      select.dataset.passActionIndex = String(actionIndex);
+      const noPass = document.createElement("option");
+      noPass.value = "";
+      noPass.textContent = "No pass";
+      select.append(noPass);
+      for (const role of roleNames) {
+        if (role === holder || teamForRole(role) !== possession) continue;
+        const option = document.createElement("option");
+        option.value = role;
+        option.textContent = role;
+        select.append(option);
+      }
+      select.value = receiver || "";
+      label.append(select);
+      stepPassControls.append(label);
+    }
+
     function render() {
-      const hasPattern = Boolean(playbook.pattern);
-      const isSetup = manualMode || !hasPattern;
-      setupToggle.setAttribute("aria-pressed", String(isSetup));
-      setupToggle.disabled = !hasPattern;
-      playToggle.disabled = isSetup;
-      resetButton.disabled = isSetup;
-      const analysis = isSetup
-        ? { positions: playbook.formation.positions, holder: playbook.formation.holder, routes: [], frames: [] }
-        : analyzePattern(playbook);
-      const showStepNumbers = !isSetup && playbook.pattern.steps.length > 1;
+      const hasSteps = playbook.steps.length > 0;
+      const isRecording = Boolean(recordingDraft);
+      const isEditingFormation = selectedStepIndex === null && !playback && !isRecording;
+      recordStepButton.disabled = Boolean(recordingDraft && editor.getAttribute("aria-invalid") === "true");
+      recordStepButton.textContent = recordingDraft ? "Save Step" : "Record Step";
+      recordStepButton.setAttribute("aria-pressed", String(Boolean(recordingDraft)));
+      recordStepButton.classList.toggle("primary", Boolean(recordingDraft));
+      cancelRecordButton.hidden = !recordingDraft;
+      savePlaybookButton.disabled = Boolean(recordingDraft) || editor.getAttribute("aria-invalid") === "true";
+      savedPlaybookSelect.disabled = Boolean(recordingDraft) || !Object.keys(savedPlaybooks).length;
+      restorePlaybookButton.disabled = Boolean(recordingDraft) || !savedPlaybookSelect.value;
+      playToggle.disabled = !hasSteps || isRecording || editor.getAttribute("aria-invalid") === "true";
+      resetButton.disabled = !hasSteps || isRecording;
+      const playbookAnalysis = hasSteps && !isRecording ? analyzePlaybook(playbook) : null;
+      const analysis = recordingDraft
+        ? analyzeRecordedStep(playbook, recordingDraft)
+        : playbookAnalysis || {
+          positions: playbook.formation.positions,
+          holder: playbook.formation.holder,
+          possession: playbook.formation.possession,
+          touches: playbook.formation.touches,
+          routes: [],
+          frames: []
+        };
+      const routeAnalysis = recordingDraft ? analysis : playbookAnalysis;
+      if (selectedStepIndex !== null && selectedStepIndex >= playbook.steps.length) {
+        selectedStepIndex = null;
+      }
+      const stepOptions = [document.createElement("option")];
+      stepOptions[0].value = "all";
+      stepOptions[0].textContent = "All Steps";
+      if (hasSteps) {
+        playbook.steps.forEach((step, index) => {
+          const option = document.createElement("option");
+          option.value = String(index);
+          option.textContent = `Step ${index + 1}`;
+          stepOptions.push(option);
+        });
+      }
+      stepSelect.replaceChildren(...stepOptions);
+      stepSelect.value = selectedStepIndex === null ? "all" : String(selectedStepIndex);
+      const dslValid = editor.getAttribute("aria-invalid") !== "true";
+      stepSelect.disabled = !hasSteps || Boolean(recordingDraft) || Boolean(playback) || !dslValid;
+      const editingStep = selectedStepIndex !== null && !recordingDraft && !playback && dslValid;
+      stepEditPanel.hidden = !editingStep;
+      stepPassControls.replaceChildren();
+      stepEventSelect.disabled = !editingStep;
+      stepEventHolderSelect.disabled = !editingStep;
+      recordingEventPanel.hidden = !recordingDraft;
+      if (editingStep) {
+        const step = playbook.steps[selectedStepIndex];
+        const frame = playbookAnalysis.frames[selectedStepIndex];
+        let passHolder = frame.holderBefore;
+        let passCount = 0;
+        step.actions.forEach((action, actionIndex) => {
+          if (action.type !== "PASS") return;
+          addPassEditor(passHolder, action.receiver, actionIndex, frame.possessionBefore);
+          passHolder = action.receiver;
+          passCount += 1;
+        });
+        if (!passCount) {
+          addPassEditor(frame.holderBefore, "", -1, frame.possessionBefore);
+        } else {
+          addPassEditor(passHolder, "", -2, frame.possessionBefore);
+        }
+        stepEventSelect.value = step.event.type;
+        fillEventHolderSelect(
+          stepEventHolderSelect,
+          step.event.type,
+          frame.possessionBefore,
+          frame.touchesBefore,
+          step.event.holder
+        );
+      }
+      if (recordingDraft) {
+        recordingEventSelect.value = recordingDraft.eventType;
+        fillEventHolderSelect(
+          recordingEventHolderSelect,
+          recordingDraft.eventType,
+          recordingDraft.possession,
+          recordingDraft.touches,
+          recordingDraft.eventHolder
+        );
+      }
+      const showRoutes = Boolean(routeAnalysis);
+      const showStepNumbers = playbook.steps.length > 1 && !isRecording;
       const badges = element("g", { class: "step-badges" });
+      const allRoutes = routeAnalysis?.routes || [];
+      const displayedRoutes = selectedStepIndex !== null && !isRecording
+        ? allRoutes.filter(route => route.stepIndex === selectedStepIndex)
+        : allRoutes;
       const lastRunByRole = {};
-      for (const route of analysis.routes) {
+      for (const route of displayedRoutes) {
         if (route.type === "RUN") lastRunByRole[route.role] = route;
       }
       const keepEndpoints = new Set();
       routesLayer.replaceChildren();
-      if (!isSetup) {
-        for (const route of analysis.routes) {
+      if (showRoutes) {
+        for (const route of displayedRoutes) {
           const pass = route.type === "PASS";
           const team = pass ? "pass" : roleTeams[route.role];
           const start = fieldPoint(route.start);
@@ -804,24 +1305,32 @@ END`;
           if (!pass) keepEndpoints.add(renderEndpoint(route, end, isFinalRun));
         }
         if (showStepNumbers) routesLayer.append(badges);
-      } else {
-        for (const role of roleNames) {
-          keepEndpoints.add(renderEndpoint({ formation: true, role }, fieldPoint(analysis.positions[role]), true));
-        }
       }
       for (const node of [...endpointsLayer.children]) {
         if (!keepEndpoints.has(node.getAttribute("data-endpoint-id"))) node.remove();
       }
-      renderPlayers(analysis.positions, analysis.positions[analysis.holder], `Ball held by ${analysis.holder}`, isSetup);
-      if (isSetup) {
-        const ball = playersLayer.querySelector(".ball-handle");
-        if (ball) playersLayer.append(ball);
-      }
+      const selectedFrame = selectedStepIndex !== null
+        ? playbookAnalysis.frames[selectedStepIndex]
+        : null;
+      const displayPositions = selectedFrame?.starts || (recordingDraft ? recordingDraft.positions : playbook.formation.positions);
+      const displayHolder = selectedFrame?.holderBefore || (recordingDraft ? recordingDraft.holder : playbook.formation.holder);
+      const playerDragMode = recordingDraft ? "recording" : isEditingFormation ? "formation" : null;
+      renderPlayers(
+        displayPositions,
+        displayPositions[displayHolder],
+        `Ball held by ${displayHolder}`,
+        isEditingFormation || isRecording,
+        playerDragMode
+      );
+      const displayPossession = selectedFrame?.possessionBefore || (recordingDraft ? recordingDraft.possession : playbook.formation.possession);
+      const displayTouches = selectedFrame?.touchesBefore ?? (recordingDraft ? recordingDraft.touches : playbook.formation.touches);
+      const stateLabel = selectedFrame ? `Step ${selectedStepIndex + 1} · EVENT ${selectedFrame.event.type}` : recordingDraft ? "Recording Step" : "Start";
+      stepReadout.textContent = `${stateLabel} · Team ${displayPossession} · Touches ${displayTouches}/6`;
     }
 
     function renderEndpoint(route, point, isFinal) {
       const team = roleTeams[route.role];
-      const id = route.formation ? `formation-${route.role}` : `${route.stepIndex}-${route.actionIndex}`;
+      const id = route.recording ? `recording-${route.role}` : route.formation ? `formation-${route.role}` : `${route.stepIndex}-${route.actionIndex}`;
       let endpoint = endpointsLayer.querySelector(`[data-endpoint-id="${id}"]`);
       if (!endpoint) {
         endpoint = element("g", {
@@ -832,6 +1341,10 @@ END`;
         endpoint.append(element("circle"));
         endpoint.addEventListener("pointerdown", event => {
           if (event.button !== 0) return;
+          if (editor.getAttribute("aria-invalid") === "true") {
+            status.textContent = "Fix the DSL error before editing the field.";
+            return;
+          }
           const target = endpoint._route;
           endpoint.focus();
           dragging = { ...target, pointerId: event.pointerId };
@@ -845,24 +1358,36 @@ END`;
           }[event.key];
           if (!delta) return;
           event.preventDefault();
+          if (editor.getAttribute("aria-invalid") === "true") {
+            status.textContent = "Fix the DSL error before editing the field.";
+            return;
+          }
           const target = endpoint._route;
-          if (target.formation) {
+          if (target.recording) {
+            const current = recordingDraft.positions[target.role];
+            moveRecordedRole(target.role, current.x + delta[0], current.y + delta[1]);
+            status.textContent = `${target.role} recorded Step position updated.`;
+          } else if (target.formation) {
             const current = playbook.formation.positions[target.role];
             moveFormationRole(target.role, current.x + delta[0], current.y + delta[1]);
             status.textContent = `${target.role} Formation position updated.`;
           } else {
-            const action = playbook.pattern.steps[target.stepIndex].actions[target.actionIndex];
+            const action = playbook.steps[target.stepIndex].actions[target.actionIndex];
             moveRun(target.stepIndex, target.actionIndex, action.x + delta[0], action.y + delta[1]);
             status.textContent = `Step ${target.stepIndex + 1}, ${target.role} RUN destination updated.`;
           }
         });
         endpointsLayer.append(endpoint);
       }
-      endpoint._route = route.formation
+      endpoint._route = route.recording
+        ? { recording: true, role: route.role }
+        : route.formation
         ? { formation: true, role: route.role }
         : { formation: false, stepIndex: route.stepIndex, actionIndex: route.actionIndex, role: route.role };
       endpoint.setAttribute("class", `endpoint ${team}${isFinal ? " final" : ""}`);
-      endpoint.setAttribute("aria-label", route.formation
+      endpoint.setAttribute("aria-label", route.recording
+        ? `${route.role} recorded Step position; drag or use arrow keys`
+        : route.formation
         ? `${route.role} Formation position; drag or use arrow keys`
         : `Step ${route.stepIndex + 1}, ${route.role} RUN endpoint; drag or use arrow keys`);
       setGroupPosition(endpoint, point);
@@ -891,7 +1416,10 @@ END`;
       if (dragging.ball) {
         const ball = playersLayer.querySelector(".ball-handle");
         if (ball) setGroupPosition(ball, fieldPoint({ x, y }));
-        status.textContent = `Moving ball near ${nearestRole({ x, y })}.`;
+        status.textContent = `Moving ball near ${nearestRole({ x, y }, recordingDraft ? recordingDraft.possession : null)}.`;
+      } else if (dragging.recording) {
+        moveRecordedRole(dragging.role, x, y);
+        status.textContent = `Moving ${dragging.role} recorded Step position.`;
       } else if (dragging.formation) {
         moveFormationRole(dragging.role, x, y);
         status.textContent = `Moving ${dragging.role} Formation position.`;
@@ -906,11 +1434,19 @@ END`;
         const point = toPitchPoint(event);
         const x = Math.max(0, Math.min(100, (point.x - xOrigin) / xScale));
         const y = Math.max(0, Math.min(100, (point.y - yOrigin) / yScale));
-        const role = nearestRole({ x, y });
-        setFormationHolder(role);
-        status.textContent = `Ball moved to ${role}.`;
+        const role = nearestRole({ x, y }, recordingDraft ? recordingDraft.possession : null);
+        if (recordingDraft) {
+          recordingDraft.holder = role;
+          syncRecordingDsl();
+          render();
+          status.textContent = `Ball moved to ${role}.`;
+        } else {
+          if (setFormationHolder(role)) status.textContent = `Ball moved to ${role}.`;
+        }
       } else {
-        status.textContent = dragging.formation
+        status.textContent = dragging.recording
+          ? `${dragging.role} recorded Step position updated.`
+          : dragging.formation
           ? `${dragging.role} Formation position updated.`
           : `Step ${dragging.stepIndex + 1}, ${dragging.role} RUN destination updated.`;
       }
@@ -919,73 +1455,209 @@ END`;
     svg.addEventListener("pointerup", finishDrag);
     svg.addEventListener("pointercancel", finishDrag);
 
-    function cloneFormation(formation) {
-      return {
-        name: formation.name,
-        holder: formation.holder,
-        positions: Object.fromEntries(roleNames.map(role => [role, { ...formation.positions[role] }]))
-      };
-    }
-
-    function refreshSavedFormations(selected) {
-      const names = Object.keys(savedFormations);
-      savedFormationSelect.replaceChildren();
+    function refreshSavedPlaybooks(selected) {
+      const names = Object.keys(savedPlaybooks);
+      savedPlaybookSelect.replaceChildren();
       if (!names.length) {
         const option = document.createElement("option");
         option.value = "";
         option.textContent = "No saved";
-        savedFormationSelect.append(option);
-        savedFormationSelect.disabled = true;
-        restoreFormationButton.disabled = true;
+        savedPlaybookSelect.append(option);
+        savedPlaybookSelect.disabled = true;
+        restorePlaybookButton.disabled = true;
         return;
       }
       for (const name of names) {
         const option = document.createElement("option");
         option.value = name;
         option.textContent = name;
-        savedFormationSelect.append(option);
+        savedPlaybookSelect.append(option);
       }
-      savedFormationSelect.value = selected && savedFormations[selected] ? selected : names[0];
-      savedFormationSelect.disabled = false;
-      restoreFormationButton.disabled = false;
+      savedPlaybookSelect.value = selected && savedPlaybooks[selected] ? selected : names[0];
+      savedPlaybookSelect.disabled = false;
+      restorePlaybookButton.disabled = false;
     }
 
-    saveFormationButton.addEventListener("click", () => {
-      const label = playbook.formation.name;
-      savedFormations[label] = cloneFormation(playbook.formation);
-      try { localStorage.setItem(savedFormationsKey, JSON.stringify(savedFormations)); } catch {}
-      refreshSavedFormations(label);
-      status.textContent = `Formation "${label}" saved.`;
-    });
-    restoreFormationButton.addEventListener("click", () => {
-      const label = savedFormationSelect.value;
-      const selected = savedFormations[label];
-      if (!selected) return;
-      playbook.formation = cloneFormation(selected);
-      if (playbook.pattern) {
-        try { analyzePattern(playbook); } catch { manualMode = true; }
+    savePlaybookButton.addEventListener("click", () => {
+      const label = playbook.name;
+      const nextSavedPlaybooks = { ...savedPlaybooks, [label]: serializeDsl(playbook) };
+      try {
+        localStorage.setItem(savedPlaybooksKey, JSON.stringify(nextSavedPlaybooks));
+      } catch (error) {
+        status.textContent = `Playbook could not be saved: ${error.message}`;
+        return;
       }
+      savedPlaybooks = nextSavedPlaybooks;
+      refreshSavedPlaybooks(label);
+      status.textContent = `Playbook "${label}" saved.`;
+    });
+    restorePlaybookButton.addEventListener("click", () => {
+      const label = savedPlaybookSelect.value;
+      const savedDsl = savedPlaybooks[label];
+      if (!savedDsl) return;
+      try {
+        const restored = parseDsl(savedDsl);
+        playbook = restored;
+        selectedStepIndex = null;
+        editor.value = serializeDsl(playbook);
+        editor.removeAttribute("aria-invalid");
+        stopPlayback(false);
+        render();
+        status.textContent = `Playbook "${label}" restored.`;
+      } catch (error) {
+        status.textContent = `Playbook "${label}" could not be restored: ${error.message}`;
+      }
+    });
+    refreshSavedPlaybooks();
+
+    function startStepRecording() {
+      if (editor.getAttribute("aria-invalid") === "true") {
+        status.textContent = "Fix the Playbook DSL errors before recording a Step.";
+        return;
+      }
+      stopPlayback(false);
+      selectedStepIndex = null;
+      const current = analyzePlaybook(playbook);
+      const startPositions = Object.fromEntries(roleNames.map(role => [role, { ...current.positions[role] }]));
+      const eventType = "TOUCH";
+      const result = eventOutcome(current.possession, current.touches, eventType);
+      recordingDraft = {
+        startPositions,
+        positions: Object.fromEntries(roleNames.map(role => [role, { ...startPositions[role] }])),
+        startHolder: current.holder,
+        holder: current.holder,
+        possession: current.possession,
+        touches: current.touches,
+        eventType,
+        eventHolder: teamForRole(current.holder) === result.possession
+          ? current.holder
+          : firstRoleForTeam(result.possession),
+        baseStepCount: playbook.steps.length
+      };
+      syncRecordingDsl();
+      render();
+      status.textContent = "Recording Step. Edit the DSL or move players and the ball. Save the Step when ready.";
+    }
+
+    function saveRecordedStep() {
+      if (editor.getAttribute("aria-invalid") === "true") {
+        status.textContent = "Fix the DSL error before saving this Step.";
+        return;
+      }
+      try {
+        playbook = parseDsl(editor.value);
+        editor.value = serializeDsl(playbook);
+        editor.removeAttribute("aria-invalid");
+        const stepCount = playbook.steps.length;
+        recordingDraft = null;
+        render();
+        status.textContent = `Step ${stepCount} recorded.`;
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    }
+
+    function cancelStepRecording() {
+      if (!recordingDraft) return;
+      recordingDraft = null;
       editor.value = serializeDsl(playbook);
       editor.removeAttribute("aria-invalid");
-      stopPlayback(true);
-      status.textContent = `Reset to saved Formation "${label}".`;
-    });
-    refreshSavedFormations();
+      render();
+      status.textContent = "Step recording canceled. The in-progress Step was not added.";
+    }
 
-    setupToggle.addEventListener("click", () => {
+    recordStepButton.addEventListener("click", () => {
+      if (recordingDraft) saveRecordedStep();
+      else startStepRecording();
+    });
+    cancelRecordButton.addEventListener("click", cancelStepRecording);
+    stepSelect.addEventListener("change", () => {
+      if (editor.getAttribute("aria-invalid") === "true") {
+        render();
+        status.textContent = "Fix the DSL error before selecting a Step.";
+        return;
+      }
+      selectedStepIndex = stepSelect.value === "all" ? null : Number(stepSelect.value);
+      render();
+      status.textContent = selectedStepIndex === null
+        ? "Showing all Step routes."
+        : `Editing Step ${selectedStepIndex + 1}: drag RUN endpoints or edit its PASS and Event.`;
+    });
+    stepPassControls.addEventListener("change", event => {
+      if (selectedStepIndex === null || recordingDraft || playback) return;
+      if (editor.getAttribute("aria-invalid") === "true") {
+        render();
+        status.textContent = "Fix the DSL error before editing a Step.";
+        return;
+      }
       try {
-        if (manualMode) analyzePattern(playbook);
-        manualMode = !manualMode;
-        stopPlayback(true);
+        const select = event.target.closest("select[data-pass-action-index]");
+        if (!select) return;
+        playbook = updateStepPass(
+          playbook,
+          selectedStepIndex,
+          Number(select.dataset.passActionIndex),
+          select.value
+        );
+        editor.value = serializeDsl(playbook);
         editor.removeAttribute("aria-invalid");
-        status.textContent = manualMode
-          ? "Setup mode: drag any player or the ball."
-          : "Pattern mode.";
+        render();
+        status.textContent = `Step ${selectedStepIndex + 1} PASS sequence updated.`;
       } catch (error) {
-        editor.setAttribute("aria-invalid", "true");
+        render();
         status.textContent = error.message;
       }
     });
+    stepEventSelect.addEventListener("change", () => {
+      if (selectedStepIndex === null || recordingDraft || playback) return;
+      try {
+        const frame = analyzePlaybook(playbook).frames[selectedStepIndex];
+        const holder = playbook.steps[selectedStepIndex].event.holder;
+        const next = eventOutcome(frame.possessionBefore, frame.touchesBefore, stepEventSelect.value);
+        const nextHolder = teamForRole(holder) === next.possession ? holder : firstRoleForTeam(next.possession);
+        playbook = updateStepEvent(playbook, selectedStepIndex, stepEventSelect.value, nextHolder);
+        editor.value = serializeDsl(playbook);
+        editor.removeAttribute("aria-invalid");
+        render();
+        status.textContent = `Step ${selectedStepIndex + 1} Event updated.`;
+      } catch (error) {
+        render();
+        status.textContent = error.message;
+      }
+    });
+    stepEventHolderSelect.addEventListener("change", () => {
+      if (selectedStepIndex === null || recordingDraft || playback) return;
+      try {
+        const step = playbook.steps[selectedStepIndex];
+        playbook = updateStepEvent(playbook, selectedStepIndex, step.event.type, stepEventHolderSelect.value);
+        editor.value = serializeDsl(playbook);
+        editor.removeAttribute("aria-invalid");
+        render();
+        status.textContent = `Step ${selectedStepIndex + 1} Event holder updated.`;
+      } catch (error) {
+        render();
+        status.textContent = error.message;
+      }
+    });
+    recordingEventSelect.addEventListener("change", () => {
+      if (!recordingDraft) return;
+      recordingDraft.eventType = recordingEventSelect.value;
+      const next = eventOutcome(recordingDraft.possession, recordingDraft.touches, recordingDraft.eventType);
+      if (teamForRole(recordingDraft.eventHolder) !== next.possession) {
+        recordingDraft.eventHolder = firstRoleForTeam(next.possession);
+      }
+      syncRecordingDsl();
+      render();
+      status.textContent = "Recorded Step Event updated.";
+    });
+    recordingEventHolderSelect.addEventListener("change", () => {
+      if (!recordingDraft) return;
+      recordingDraft.eventHolder = recordingEventHolderSelect.value;
+      syncRecordingDsl();
+      render();
+      status.textContent = "Recorded Step Event holder updated.";
+    });
+
     playToggle.addEventListener("click", togglePlayback);
     resetButton.addEventListener("click", () => stopPlayback(true));
 
@@ -995,12 +1667,19 @@ END`;
     editor.addEventListener("input", () => {
       try {
         const parsed = parseDsl(editor.value);
-        playbook = parsed;
-        stopPlayback(true);
+        if (recordingDraft) {
+          updateRecordingFromDsl(parsed);
+        } else {
+          playbook = parsed;
+        }
         editor.removeAttribute("aria-invalid");
-        status.textContent = "Playbook DSL loaded.";
+        stopPlayback(true);
+        status.textContent = recordingDraft
+          ? "Recording Step. DSL changes update the field preview."
+          : "Playbook DSL loaded.";
       } catch (error) {
         editor.setAttribute("aria-invalid", "true");
+        render();
         status.textContent = error.message;
       }
     });
