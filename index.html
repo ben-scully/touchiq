@@ -40,6 +40,21 @@
     }
     .controls select { max-width: 140px; }
     .controls select:disabled { opacity: .45; cursor: not-allowed; }
+    .restore-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #c9d5ca;
+      border-radius: 6px;
+      background: #fbfcf9;
+      overflow: hidden;
+    }
+    .restore-group select, .restore-group button {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+    .restore-group button { border-left: 1px solid #c9d5ca; }
+    .control-divider { width: 1px; height: 18px; background: #d8e1d5; margin: 0 2px; }
     .controls button.primary { border-color: var(--grass-dark); background: var(--grass-dark); color: #fff; }
     .controls button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
     .controls button:focus-visible { outline: 2px solid #65c0c5; outline-offset: 2px; }
@@ -118,14 +133,17 @@
       <section class="card" aria-label="Touch rugby field">
         <div class="pitch-head">
           <h2>Field</h2>
-          <div class="controls" aria-label="Playback controls">
+          <div class="controls" aria-label="Field controls">
             <span class="step-readout" id="step-readout" aria-live="polite"></span>
             <button type="button" id="setup-toggle" aria-pressed="false">Setup</button>
-            <button type="button" id="save-formation" title="Save current Formation">Save</button>
-            <select id="saved-formation-select" aria-label="Saved formations" disabled>
-              <option value="">No saved</option>
-            </select>
-            <button type="button" id="restore-formation" title="Reset to selected saved Formation" disabled>Restore</button>
+            <button type="button" id="save-formation" title="Save current Formation under its DSL name">Save</button>
+            <span class="restore-group" role="group" aria-label="Restore saved formation">
+              <select id="saved-formation-select" aria-label="Saved formations" disabled>
+                <option value="">No saved</option>
+              </select>
+              <button type="button" id="restore-formation" title="Reset to selected saved Formation" disabled>Restore</button>
+            </span>
+            <span class="control-divider" aria-hidden="true"></span>
             <button type="button" class="primary" id="play-toggle">Play</button>
             <button type="button" id="reset-view">Reset</button>
           </div>
@@ -150,6 +168,7 @@
             <path d="M3 73 H497 M3 767 H497" stroke="#f5f2df" stroke-width="3"/>
             <path d="M3 143 H497 M3 697 H497 M3 321 H497 M3 519 H497" stroke="#f5f2df" stroke-opacity=".7" stroke-width="2" stroke-dasharray="10 8"/>
             <path d="M3 420 H497" stroke="#f5f2df" stroke-opacity=".8" stroke-width="2"/>
+            <path d="M126.5 73 V767 M250 73 V767 M373.5 73 V767" stroke="#f5f2df" stroke-opacity=".14" stroke-width="1.2" stroke-dasharray="4 8"/>
             <path d="M-4 321 V519" stroke="var(--blue)" stroke-width="6" stroke-linecap="round"/>
             <path d="M504 321 V519" stroke="var(--coral)" stroke-width="6" stroke-linecap="round"/>
             <g fill="#f5f2df" stroke="#3f7651" stroke-width="4" paint-order="stroke" font-size="13" font-weight="700" font-family="sans-serif">
@@ -398,7 +417,7 @@ END`;
         if (!match) fail(line || { number: lines.length + 1 }, message);
         return { line, match };
       };
-      const namePattern = "[A-Za-z][A-Za-z0-9_-]*";
+      const namePattern = "\\S(?:.*\\S)?";
       const { match: formationHeader } = take(new RegExp(`^FORMATION (${namePattern})$`), "Expected FORMATION <name>.");
       const positions = {};
       for (let count = 0; count < roleNames.length; count++) {
@@ -889,10 +908,6 @@ END`;
       };
     }
 
-    function toDslName(name, fallback) {
-      return name.trim().replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^[^A-Za-z]+/, "") || fallback;
-    }
-
     function refreshSavedFormations(selected) {
       const names = Object.keys(savedFormations);
       savedFormationSelect.replaceChildren();
@@ -917,16 +932,8 @@ END`;
     }
 
     saveFormationButton.addEventListener("click", () => {
-      const input = window.prompt("Formation name:", playbook.formation.name);
-      if (input === null) return;
-      const label = input.trim();
-      if (!label) {
-        status.textContent = "Formation name cannot be empty.";
-        return;
-      }
-      const snapshot = cloneFormation(playbook.formation);
-      snapshot.name = toDslName(label, playbook.formation.name);
-      savedFormations[label] = snapshot;
+      const label = playbook.formation.name;
+      savedFormations[label] = cloneFormation(playbook.formation);
       try { localStorage.setItem(savedFormationsKey, JSON.stringify(savedFormations)); } catch {}
       refreshSavedFormations(label);
       status.textContent = `Formation "${label}" saved.`;
