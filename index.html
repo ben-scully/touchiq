@@ -303,7 +303,7 @@
           <p>Select one STEP in the field controls to focus it. Drag RUN endpoints or change its PASS receiver and Event. The DSL updates after each edit.</p>
           <h3>Roles and limits</h3>
           <p>Attack: <code>A.L1</code> to <code>A.L3</code> and <code>A.R1</code> to <code>A.R3</code>. Defence uses the same names with <code>D.</code>.</p>
-          <p>X runs across the field; Y runs along it. Coordinates range from 0 to 100. Decimals are allowed. PASS actions must stay with the team in possession. A STEP can contain several passes before its Event.</p>
+          <p>X runs across the field; Y runs along it. Coordinates are whole numbers from 0 to 100. PASS actions must stay with the team in possession. A STEP can contain several passes before its Event.</p>
           <p>A TOUCH keeps possession until the sixth touch. A TRY or TURNOVER changes possession. The Event role sets the next ball holder and must match the resulting possession.</p>
           <h3>Recording</h3>
           <p>Record Step adds a final numbered STEP here. Edit it or move players and the ball. Save Step to keep it, or Cancel to discard it.</p>
@@ -579,7 +579,7 @@ END`;
       const { match: formationHeader } = take(new RegExp(`^FORMATION (${namePattern})$`), "Expected FORMATION <name>.");
       const positions = {};
       for (let count = 0; count < roleNames.length; count++) {
-        const { line, match } = take(/^([AD]\.[LR][123])\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)$/, "Expected a Role and its X and Y coordinates.");
+        const { line, match } = take(/^([AD]\.[LR][123])\s+(\d+)\s+(\d+)$/, "Expected a Role and whole-number X and Y coordinates.");
         const [, role, xText, yText] = match;
         if (positions[role]) fail(line, `Duplicate position for ${role}.`);
         const x = Number(xText);
@@ -606,9 +606,9 @@ END`;
         const actions = [];
         while (lines[index] && !/^STEP \d+$/.test(lines[index].text) && !/^EVENT /.test(lines[index].text) && lines[index].text !== "END") {
           const line = lines[index++];
-          const runMatch = line.text.match(/^([AD]\.[LR][123]) RUN (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)$/);
+          const runMatch = line.text.match(/^([AD]\.[LR][123]) RUN (\d+) (\d+)$/);
           const passMatch = line.text.match(/^([AD]\.[LR][123]) PASS ([AD]\.[LR][123])$/);
-          if (!runMatch && !passMatch) fail(line, "Expected <role> RUN <x> <y> or <role> PASS <receiver>.");
+          if (!runMatch && !passMatch) fail(line, "Expected <role> RUN <integer x> <integer y> or <role> PASS <receiver>.");
           const role = runMatch ? runMatch[1] : passMatch[1];
           const actionType = runMatch ? "RUN" : "PASS";
           if (actionType === "RUN" && actions.some(action => action.role === role && action.type === actionType)) {
@@ -741,12 +741,16 @@ END`;
       return { positions, holder, possession, touches, routes, frames };
     }
 
-    function formatNumber(value) {
-      return Number(value.toFixed(1)).toString();
+    function formatCoordinate(value) {
+      return String(Math.round(value));
+    }
+
+    function clampCoordinate(value) {
+      return Math.max(0, Math.min(100, Math.round(value)));
     }
 
     function serializeDsl(value) {
-      const positions = roleNames.map(role => `${role} ${formatNumber(value.formation.positions[role].x)} ${formatNumber(value.formation.positions[role].y)}`);
+      const positions = roleNames.map(role => `${role} ${formatCoordinate(value.formation.positions[role].x)} ${formatCoordinate(value.formation.positions[role].y)}`);
       const lines = [
         `PLAYBOOK ${value.name}`,
         `FORMATION ${value.formation.name}`,
@@ -759,7 +763,7 @@ END`;
         lines.push(
           `STEP ${index + 1}`,
           ...step.actions.map(action => action.type === "RUN"
-            ? `${action.role} RUN ${formatNumber(action.x)} ${formatNumber(action.y)}`
+            ? `${action.role} RUN ${formatCoordinate(action.x)} ${formatCoordinate(action.y)}`
             : `${action.role} PASS ${action.receiver}`),
           `EVENT ${step.event.type} ${step.event.holder}`
         );
@@ -773,12 +777,12 @@ END`;
       for (const role of roleNames) {
         const start = startPositions[role];
         const end = endPositions[role];
-        if (formatNumber(start.x) !== formatNumber(end.x) || formatNumber(start.y) !== formatNumber(end.y)) {
+        if (formatCoordinate(start.x) !== formatCoordinate(end.x) || formatCoordinate(start.y) !== formatCoordinate(end.y)) {
           actions.push({
             role,
             type: "RUN",
-            x: Number(formatNumber(end.x)),
-            y: Number(formatNumber(end.y))
+            x: Number(formatCoordinate(end.x)),
+            y: Number(formatCoordinate(end.y))
           });
         }
       }
@@ -880,8 +884,8 @@ END`;
     function moveFormationRole(role, x, y) {
       stopPlayback(false);
       playbook.formation.positions[role] = {
-        x: Math.max(0, Math.min(100, x)),
-        y: Math.max(0, Math.min(100, y))
+        x: clampCoordinate(x),
+        y: clampCoordinate(y)
       };
       editor.value = serializeDsl(playbook);
       editor.removeAttribute("aria-invalid");
@@ -891,8 +895,8 @@ END`;
     function moveRecordedRole(role, x, y) {
       stopPlayback(false);
       recordingDraft.positions[role] = {
-        x: Math.max(0, Math.min(100, x)),
-        y: Math.max(0, Math.min(100, y))
+        x: clampCoordinate(x),
+        y: clampCoordinate(y)
       };
       syncRecordingDsl();
       render();
@@ -901,8 +905,8 @@ END`;
     function moveRun(stepIndex, actionIndex, x, y) {
       stopPlayback(false);
       const action = playbook.steps[stepIndex].actions[actionIndex];
-      action.x = Math.max(0, Math.min(100, x));
-      action.y = Math.max(0, Math.min(100, y));
+      action.x = clampCoordinate(x);
+      action.y = clampCoordinate(y);
       editor.value = serializeDsl(playbook);
       editor.removeAttribute("aria-invalid");
       render();

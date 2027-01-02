@@ -17,7 +17,7 @@ const modelSource = script.slice(coreStart, coreEnd);
 const roleNames = JSON.parse(rolesText);
 
 function createModel(source = modelSource) {
-  return new Function("roleNames", `${source}\nreturn { parseDsl, serializeDsl, analyzePlaybook, updateStepPass };`)(roleNames);
+  return new Function("roleNames", `${source}\nreturn { parseDsl, serializeDsl, analyzePlaybook, updateStepPass, clampCoordinate };`)(roleNames);
 }
 
 test("default and Formation-only Playbooks round-trip through the DSL", () => {
@@ -35,6 +35,29 @@ test("default and Formation-only Playbooks round-trip through the DSL", () => {
     steps: []
   }));
   assert.equal(formationOnly.steps.length, 0);
+});
+
+test("DSL coordinates are integers and field edits round to the nearest unit", () => {
+  const model = createModel();
+  const playbook = model.parseDsl(defaultDsl);
+
+  assert.throws(() => model.parseDsl(defaultDsl.replace("A.L1 10 75", "A.L1 10.5 75")), /whole-number/);
+  assert.throws(() => model.parseDsl(defaultDsl.replace("A.L1 RUN 12 56", "A.L1 RUN 12.5 56")), /integer x/);
+  assert.equal(model.clampCoordinate(12.5), 13);
+  assert.equal(model.clampCoordinate(-0.5), 0);
+  assert.equal(model.clampCoordinate(100.5), 100);
+
+  const fractional = {
+    ...playbook,
+    formation: {
+      ...playbook.formation,
+      positions: { ...playbook.formation.positions }
+    }
+  };
+  fractional.formation.positions["A.L1"] = { x: 10.6, y: 21.4 };
+  const serialized = model.serializeDsl(fractional);
+  assert.match(serialized, /^A\.L1 11 21$/m);
+  assert.doesNotMatch(serialized, /\d+\.\d+/);
 });
 
 test("a Step supports ordered PASS chains after simultaneous RUN actions", () => {
