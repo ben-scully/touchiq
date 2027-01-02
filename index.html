@@ -63,7 +63,7 @@
     .ball-handle:active { cursor: grabbing; }
     .ball-handle:focus circle { stroke: var(--ink); stroke-width: 3; }
     .step-readout { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; margin-right: 4px; }
-    .pitch { display: block; width: 100%; max-height: 82vh; touch-action: none; }
+    .pitch { display: block; width: 100%; max-height: 92vh; touch-action: none; }
     .player { cursor: default; }
     .player rect, .player circle { stroke: white; stroke-width: 2.5; }
     .player text { font: 800 13px "Avenir Next", Avenir, sans-serif; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
@@ -93,7 +93,12 @@
     .swatch.pass { width: 14px; height: 0; border-radius: 0; background: none; border-top: 3px dashed var(--gold); }
     .swatch.carry { width: 14px; height: 6px; border-radius: 3px; background: var(--coral); border: 2px solid var(--gold); }
     label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 700; }
-    .hint { margin: 0 0 10px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .dsl-guide { margin-bottom: 10px; padding: 10px; border: 1px solid #d8e1d5; border-radius: 7px; background: #f5f8f3; color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .dsl-guide h3 { margin: 8px 0 3px; color: var(--ink); font-size: 11px; }
+    .dsl-guide h3:first-child { margin-top: 0; }
+    .dsl-guide p { margin: 0 0 5px; }
+    .dsl-guide ul { margin: 3px 0 5px; padding-left: 16px; }
+    .dsl-guide code { color: var(--ink); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
     textarea {
       display: block;
       width: 100%;
@@ -148,7 +153,7 @@
             <button type="button" id="reset-view">Reset</button>
           </div>
         </div>
-        <svg class="pitch" id="pitch" viewBox="-16 0 732 840" role="group" aria-label="Vertical touch rugby field">
+        <svg class="pitch" id="pitch" viewBox="-12 0 724 840" role="group" aria-label="Vertical touch rugby field">
           <defs>
             <marker id="arrow-attacker" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto" markerUnits="strokeWidth">
               <path d="M0 0 L8 4 L0 8 Z" fill="var(--coral)"/>
@@ -168,7 +173,7 @@
             <path d="M3 73 H497 M3 767 H497" stroke="#f5f2df" stroke-width="3"/>
             <path d="M3 143 H497 M3 697 H497 M3 321 H497 M3 519 H497" stroke="#f5f2df" stroke-opacity=".7" stroke-width="2" stroke-dasharray="10 8"/>
             <path d="M3 420 H497" stroke="#f5f2df" stroke-opacity=".8" stroke-width="2"/>
-            <path d="M126.5 73 V767 M250 73 V767 M373.5 73 V767" stroke="#f5f2df" stroke-opacity=".14" stroke-width="1.2" stroke-dasharray="4 8"/>
+            <path d="M126.5 73 V767 M250 73 V767 M373.5 73 V767" stroke="#f5f2df" stroke-opacity=".22" stroke-width="1.2" stroke-dasharray="4 8"/>
             <path d="M-4 321 V519" stroke="var(--blue)" stroke-width="6" stroke-linecap="round"/>
             <path d="M504 321 V519" stroke="var(--coral)" stroke-width="6" stroke-linecap="round"/>
             <g fill="#f5f2df" stroke="#3f7651" stroke-width="4" paint-order="stroke" font-size="13" font-weight="700" font-family="sans-serif">
@@ -192,8 +197,22 @@
       </section>
       <section class="card" aria-label="Playbook DSL editor">
         <label for="dsl">Playbook DSL</label>
-        <p class="hint">Use one Formation, and optionally one Pattern. Repeat STEP for each group of simultaneous actions. Coordinates range from 0 to 100. Use RUN x y or PASS role.</p>
-        <textarea id="dsl" spellcheck="false" aria-describedby="status"></textarea>
+        <div class="dsl-guide" id="dsl-guide" aria-label="How the Playbook DSL works">
+          <h3>Structure</h3>
+          <p>Start with <code>FORMATION name</code>, add all 12 roles once as <code>role x y</code>, then add <code>BALL role</code>.</p>
+          <p>You can add one <code>PATTERN name FROM formation</code>. The Formation name must match. Add one or more <code>STEP</code> blocks, then finish with <code>END</code>.</p>
+          <h3>Actions</h3>
+          <ul>
+            <li><code>A.L1 RUN 35 42</code> moves a role to X/Y coordinates.</li>
+            <li><code>A.L2 PASS A.R2</code> passes the ball to another role.</li>
+          </ul>
+          <p>Put one or more actions in each STEP. They happen together. A role can have only one action in a STEP.</p>
+          <h3>Roles and limits</h3>
+          <p>Attack: <code>A.L1</code> to <code>A.L3</code> and <code>A.R1</code> to <code>A.R3</code>. Defence uses the same names with <code>D.</code>.</p>
+          <p>X runs across the field; Y runs along it. Coordinates range from 0 to 100. Decimals are allowed. Each STEP can have at most one PASS. The passer must hold the ball and cannot pass to themself.</p>
+          <p>This editor supports one Formation and one optional Pattern. It does not support Combinations.</p>
+        </div>
+        <textarea id="dsl" spellcheck="false" aria-describedby="dsl-guide status"></textarea>
         <p class="status" id="status" role="status" aria-live="polite">Starting Playbook loaded.</p>
       </section>
     </div>
